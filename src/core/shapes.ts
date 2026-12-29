@@ -126,9 +126,10 @@ export function drawShape(
       return implicit(box, filled, size, (u, v) => u * u + v * v <= 1);
     case "heart":
       return implicit(box, filled, size, (u, v) => {
-        const x = Math.abs(u) * 1.15;
-        const y = -v * 1.1 + 0.12;
-        return (x * x + y * y - 1) ** 3 - x * x * y ** 3 <= 0;
+        const x = Math.abs(u);
+        const y = (v + 1) / 2;
+        const isTip = x < 1.5 / box.width;
+        return y >= 1.14 * (x - 0.5) ** 2 && (isTip || y <= 1.0001 - 0.6 * x);
       });
     case "star":
       return star(box, filled, size);
@@ -153,15 +154,19 @@ function star(box: Box, filled: boolean, size: Bitmap): Bitmap {
       plot(mask, right - x, y, true);
     }
   });
-  if (filled)
+  if (filled) {
+    const middle = box.x + Math.floor((box.width - 1) / 2);
     for (let y = box.y; y < box.y + box.height; y++) {
-      const middle = box.x + Math.floor((box.width - 1) / 2);
-      if (y > corners[5]!.y) break;
-      for (let x = middle; x >= box.x && !getPixel(mask, x, y); x--) {
+      const drawn: number[] = [];
+      for (let x = box.x; x <= middle; x++) if (getPixel(mask, x, y)) drawn.push(x);
+      // Below the inner corner the star has two legs.
+      const last = y <= corners[5]!.y ? middle : drawn.at(-1)!;
+      for (let x = drawn[0] ?? last + 1; x <= last; x++) {
         plot(mask, x, y, true);
         plot(mask, right - x, y, true);
       }
     }
+  }
   return mask;
 }
 

@@ -3,6 +3,7 @@ import { applyLanguage, useText } from "~/i18n";
 import { useSettings } from "~/storage/settings";
 import { DesignPage } from "./design/design-page";
 import { DesignsPage } from "./designs/designs-page";
+import { ClipartStudio, MessageStudio } from "./draw/draw-pages";
 import { Toasts } from "./parts/toast";
 import { useRoute } from "./route";
 import { Page, Shell } from "./shell";
@@ -25,9 +26,16 @@ export function App() {
     page = <DesignsPage />;
   if (route.page === "design") page = <DesignPage id={route.id} />;
 
+  const studio =
+    route.page === "draw" ? (
+      <MessageStudio key={route.messageId} id={route.id} messageId={route.messageId} />
+    ) : (
+      route.page === "clipart" && <ClipartStudio key={route.id} id={route.id} />
+    );
+
   return (
     <>
-      <Shell route={route}>{page}</Shell>
+      {studio || <Shell route={route}>{page}</Shell>}
       <Toasts />
     </>
   );

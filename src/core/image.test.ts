@@ -4,6 +4,7 @@ import { readGif, writeGif } from "./gif";
 import {
   bestThreshold,
   contentBox,
+  convert,
   looksInverted,
   type Pixels,
   scale,
@@ -93,5 +94,68 @@ describe("GIF", () => {
 
   it("rejects other files", () => {
     expect(() => readGif(new Uint8Array(20))).toThrow();
+  });
+});
+
+describe("conversion", () => {
+  const options = {
+    size: "fit",
+    position: 0.5,
+    brightness: 0,
+    dither: false,
+    framed: false,
+  } as const;
+  const big = (rows: string[], size: number) =>
+    pixels(
+      ...rows.flatMap((row) => Array(size).fill([...row].map((c) => c.repeat(size)).join(""))),
+    );
+
+  it("keeps every pixel of enlarged pixel art", () => {
+    const [picture] = convert([toGray(big(["#..#", ".##.", "#..#"], 12), true)], options);
+    expect(toRows(picture!).slice(4, 7)).toEqual(["#..#", ".##.", "#..#"]);
+    expect(countPixels(picture!)).toBe(6);
+  });
+
+  it("uses the full height for bigger pictures", () => {
+    const disc = pixels(
+      ...Array.from({ length: 50 }, (_, y) =>
+        Array.from({ length: 80 }, (_, x) =>
+          (x - 40) ** 2 + (y - 25) ** 2 < 400 ? "#" : ".",
+        ).join(""),
+      ),
+    );
+    const [picture] = convert([toGray(disc, true)], options);
+    expect(picture!.columns).toHaveLength(11);
+    expect(toRows(picture!)[0]).toMatch(/#{3}/);
+    expect(toRows(picture!)[10]).toMatch(/#{3}/);
+  });
+
+  it("covers the display and lets choose the part", () => {
+    const half = pixels(...Array(60).fill("#".repeat(80)), ...Array(60).fill(".".repeat(80)));
+    const gray = [toGray(half, false)];
+    const fill = { ...options, size: "fill" } as const;
+    const lit = (position: number) => countPixels(convert(gray, { ...fill, position })[0]!);
+    expect(convert(gray, fill)[0]!.columns).toHaveLength(44);
+    expect(lit(1)).toBe(44 * 11);
+  });
+
+  it("makes all frames as big as the display", () => {
+    const frames = convert([toGray(big(["#."], 30), true), toGray(big([".#"], 30), true)], {
+      ...options,
+      framed: true,
+    });
+    for (const frame of frames) expect([frame.columns.length, frame.height]).toEqual([44, 11]);
+    expect(frames.map(countPixels)).toEqual([1, 1]);
+  });
+
+  it("switches more lights on when it gets brighter", () => {
+    const shades = pixels("#+.+#+.#", "+#.#+.#+", ".+#+.#+.", "#.+#.+#.").data;
+    const gray = [toGray({ width: 8, height: 4, data: shades }, false)];
+    const lit = [-1, 0, 1].map((brightness) =>
+      countPixels(convert(gray, { ...options, brightness })[0]!),
+    );
+    expect(lit[0]).toBeLessThanOrEqual(lit[1]!);
+    expect(lit[1]).toBeLessThanOrEqual(lit[2]!);
+    expect(lit[0]).toBeLessThan(lit[2]!);
   });
 });

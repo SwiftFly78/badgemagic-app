@@ -142,15 +142,23 @@ export function addBadge(source: Partial<NewBadge> = {}): Badge {
   return badge;
 }
 
-/** Changes with the same topic that follow quickly become one step for undo. */
-export function changeBadge(id: string, change: (badge: Badge) => Badge, topic?: string): void {
+/**
+ * Changes with the same topic that follow quickly become one step for undo.
+ * With `session` all of them do, however long it takes.
+ */
+export function changeBadge(
+  id: string,
+  change: (badge: Badge) => Badge,
+  topic?: string,
+  session = false,
+): void {
   const badge = getState().badges.find((entry) => entry.id === id);
   if (!badge) return;
   const changed = change(badge);
   if (changed === badge) return;
   const now = Date.now();
   const history = getState().histories[id] ?? { past: [], future: [], at: 0 };
-  const merges = !!topic && history.topic === topic && now - history.at < MERGE_MS;
+  const merges = !!topic && history.topic === topic && (session || now - history.at < MERGE_MS);
   const next = { ...changed, updatedAt: now };
   setState(({ histories }) => ({
     histories: {
@@ -172,6 +180,7 @@ export function changeMessage(
   messageId: string,
   change: Partial<Message>,
   topic?: string,
+  session = false,
 ): void {
   changeBadge(
     badgeId,
@@ -182,6 +191,7 @@ export function changeMessage(
       ),
     }),
     topic && `${messageId}.${topic}`,
+    session,
   );
 }
 

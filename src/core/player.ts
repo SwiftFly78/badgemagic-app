@@ -1,6 +1,6 @@
 import { COLS, ROWS } from "./bitmap";
 import type { Encoded } from "./encode";
-import type { Mode, Speed } from "./message";
+import { type Mode, SPEEDS, type Speed } from "./message";
 
 /** Plays messages like the open firmware does (src/animation.c in badgemagic-firmware). */
 
@@ -21,6 +21,16 @@ const STEPS_PER_PAGE: Record<Exclude<Mode, "left" | "right">, number> = {
 
 export function stepMs(speed: Speed): number {
   return 200 - 25 * (speed - 1);
+}
+
+export function frameMs(speed: Speed): number {
+  return stepMs(speed) * STEPS_PER_PAGE.animation;
+}
+
+/** The speed that shows frames about as long as wanted. */
+export function speedFor(ms: number): Speed {
+  const distance = (speed: Speed) => Math.abs(frameMs(speed) - ms);
+  return SPEEDS.reduce((best, speed) => (distance(speed) < distance(best) ? speed : best));
 }
 
 export function pageCount({ columns }: Encoded): number {

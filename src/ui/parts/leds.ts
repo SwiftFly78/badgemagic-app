@@ -34,21 +34,23 @@ function dot(context: CanvasRenderingContext2D, center: number, radius: number, 
 }
 
 /** Prepared pictures of a lit and a dark LED, painting them is much faster than circles. */
-function spritesFor(pitch: number, color: string): Sprites {
-  const key = `${pitch} ${color}`;
+function spritesFor(pitch: number, color: string, glows: boolean): Sprites {
+  const key = `${pitch} ${color} ${glows}`;
   let sprites = cache.get(key);
   if (sprites) return sprites;
   if (cache.size > 60) cache.clear();
-  const size = pitch * 3;
+  const size = glows ? pitch * 3 : pitch;
   const center = size / 2;
   sprites = {
     size,
     on: sprite(size, (context) => {
-      const glow = context.createRadialGradient(center, center, 0, center, center, pitch * 1.3);
-      glow.addColorStop(0, `${color}55`);
-      glow.addColorStop(1, `${color}00`);
-      context.fillStyle = glow;
-      context.fillRect(0, 0, size, size);
+      if (glows) {
+        const glow = context.createRadialGradient(center, center, 0, center, center, pitch * 1.3);
+        glow.addColorStop(0, `${color}55`);
+        glow.addColorStop(1, `${color}00`);
+        context.fillStyle = glow;
+        context.fillRect(0, 0, size, size);
+      }
       dot(context, center, pitch * 0.43, color);
       dot(context, center, pitch * 0.2, "#ffffff59");
     }),
@@ -62,20 +64,24 @@ export interface LedView {
   /** Size of one LED with its gap, in pixels of the canvas. */
   pitch: number;
   color: string;
+  /** The first column and the number of columns to paint. */
+  from?: number;
   cols?: number;
+  /** Where the first column of the picture is, also when it is not painted. */
   left?: number;
   top?: number;
+  glows?: boolean;
 }
 
 export function paintLeds(
   context: CanvasRenderingContext2D,
   columns: ArrayLike<number>,
-  { pitch, color, cols = COLS, left = 0, top = 0 }: LedView,
+  { pitch, color, from = 0, cols = COLS, left = 0, top = 0, glows = true }: LedView,
 ): void {
-  const { on, off, size } = spritesFor(pitch, color);
+  const { on, off, size } = spritesFor(pitch, color, glows);
   const shift = (pitch - size) / 2;
   for (const lit of [false, true])
-    for (let x = 0; x < cols; x++) {
+    for (let x = from; x < from + cols; x++) {
       const column = columns[x] ?? 0;
       for (let y = 0; y < ROWS; y++)
         if (!!((column >> y) & 1) === lit)

@@ -1,5 +1,5 @@
 import { LoaderCircle, type LucideIcon } from "lucide-react";
-import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import type { ButtonHTMLAttributes, ComponentType, ReactNode, Ref } from "react";
 
 type Native = ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> };
 
@@ -25,6 +25,25 @@ export function Button({
     <button type="button" {...rest} className={classes.filter(Boolean).join(" ")}>
       {busy ? <LoaderCircle className="spin" /> : Icon && <Icon />}
       {children}
+    </button>
+  );
+}
+
+interface ToolButtonProps extends Native {
+  icon: ComponentType;
+  label: string;
+  /** Explains a short label in the tooltip. */
+  hint?: string;
+  keys?: string;
+}
+
+/** A small label below the icon, for the tools of the editor. */
+export function ToolButton({ icon: Icon, label, hint, keys, ...rest }: ToolButtonProps) {
+  const title = hint ?? label;
+  return (
+    <button type="button" title={keys ? `${title} (${keys})` : title} {...rest} className="tool">
+      <Icon />
+      <span>{label}</span>
     </button>
   );
 }

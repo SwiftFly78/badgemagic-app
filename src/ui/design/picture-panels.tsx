@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { animationPresets, type Preset } from "~/core/animations";
 import { type Bitmap, blank, isEmpty } from "~/core/bitmap";
 import type { DrawingContent, FramesContent, Message } from "~/core/message";
+import { speedFor } from "~/core/player";
 import { useText } from "~/i18n";
 import { IMAGE_TYPES, pickFiles } from "~/platform/files";
 import { newMessage } from "~/storage/library";
@@ -20,7 +21,10 @@ interface Props<T> {
   onChange: (change: Partial<Message>, topic?: string) => void;
 }
 
-function useImage(onDone: (frames: Bitmap[], duration: number) => void) {
+function useImage(
+  accepted: "allowed" | "only",
+  onDone: (frames: Bitmap[], duration: number) => void,
+) {
   const [file, setFile] = useState<Blob | null>(null);
   return {
     pick: async () => {
@@ -30,7 +34,7 @@ function useImage(onDone: (frames: Bitmap[], duration: number) => void) {
     dialog: file && (
       <ImageDialog
         file={file}
-        frames
+        frames={accepted}
         onClose={() => setFile(null)}
         onDone={(frames, duration) => {
           setFile(null);
@@ -50,10 +54,10 @@ export function DrawingPanel({ badgeId, message, content, onChange }: Props<Draw
     [content, message.invert],
   );
   const draw = () => go({ page: "draw", id: badgeId, messageId: message.id });
-  const image = useImage((frames) =>
+  const image = useImage("allowed", (frames, duration) =>
     onChange(
-      frames.length > 1
-        ? { content: { kind: "frames", frames }, mode: "animation" }
+      duration
+        ? { content: { kind: "frames", frames }, mode: "animation", speed: speedFor(duration) }
         : { content: { kind: "drawing", picture: frames[0]! } },
     ),
   );
@@ -137,8 +141,12 @@ export function AnimationPanel({ badgeId, message, content, onChange }: Props<Fr
   const current = presets.find((preset) => preset.frames === frames);
   const empty = frames.every(isEmpty);
   const draw = () => go({ page: "draw", id: badgeId, messageId: message.id });
-  const image = useImage((pictures) =>
-    onChange({ content: { kind: "frames", frames: pictures }, mode: "animation" }),
+  const image = useImage("only", (pictures, duration) =>
+    onChange({
+      content: { kind: "frames", frames: pictures },
+      mode: "animation",
+      ...(duration && { speed: speedFor(duration) }),
+    }),
   );
   return (
     <>

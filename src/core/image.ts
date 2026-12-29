@@ -1,4 +1,4 @@
-import { type Bitmap, type Box, blank, plot } from "./bitmap";
+import { type Bitmap, type Box, blank, COLS, crop, plot, ROWS, trimSides } from "./bitmap";
 
 /** Brightness from 0 to 1 per pixel, row by row. */
 export interface Gray {
@@ -137,4 +137,97 @@ export function toBitmap(gray: Gray, threshold: number, dither = false): Bitmap 
       add(x + 1, y + 1, error / 16);
     }
   return bitmap;
+}
+
+export interface Conversion {
+  /** "fit" shows everything, "fill" covers the display and cuts off the rest. */
+  size: "fit" | "fill";
+  /** Which part stays when something is cut off, from 0 to 1. */
+  position: number;
+  /** From -1 to 1, higher values switch more lights on. */
+  brightness: number;
+  dither: boolean;
+  /** Frames of an animation have to be exactly as big as the display. */
+  framed: boolean;
+}
+
+const MAX_WIDTH = 1024;
+const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
+
+function isBlocky({ width, height, values }: Gray, size: number): boolean {
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const first = values[(y - (y % size)) * width + x - (x % size)]!;
+      if (Math.abs(values[y * width + x]! - first) > 0.02) return false;
+    }
+  return true;
+}
+
+/** How much pixel art was enlarged, 1 for everything else. */
+function blockSize(gray: Gray): number {
+  const common = gcd(gray.width, gray.height);
+  for (let size = common; size > 1; size--)
+    if (common % size === 0 && isBlocky(gray, size)) return size;
+  return 1;
+}
+
+function reduce(gray: Gray, size: number): Gray {
+  const width = gray.width / size;
+  const height = gray.height / size;
+  const values = Float32Array.from(
+    { length: width * height },
+    (_, i) => gray.values[Math.floor(i / width) * size * gray.width + (i % width) * size]!,
+  );
+  return { width, height, values };
+}
+
+function around(boxes: readonly Box[]): Box {
+  const x = Math.min(...boxes.map((box) => box.x));
+  const y = Math.min(...boxes.map((box) => box.y));
+  const right = Math.max(...boxes.map((box) => box.x + box.width));
+  const bottom = Math.max(...boxes.map((box) => box.y + box.height));
+  return { x, y, width: right - x, height: bottom - y };
+}
+
+const COVER = COLS / ROWS;
+
+function cover(box: Box, position: number): Box {
+  if (box.width / box.height > COVER) {
+    const width = box.height * COVER;
+    return { ...box, width, x: box.x + (box.width - width) * position };
+  }
+  const height = box.width / COVER;
+  return { ...box, height, y: box.y + (box.height - height) * position };
+}
+
+/** Turns pictures into lights. Small pixel art keeps its pixels, the rest is scaled. */
+export function convert(frames: readonly Gray[], options: Conversion): Bitmap[] {
+  const { size, position, brightness, dither, framed } = options;
+  const sharp = frames.map(blockSize).reduce(gcd);
+  let small = frames.map((frame) => reduce(frame, sharp));
+  const { width, height } = small[0]!;
+  const exact = size === "fit" && height <= ROWS && (!framed || width <= COLS);
+  if (!exact) {
+    const content = around(small.map(contentBox));
+    const box = size === "fill" ? cover(content, position) : content;
+    const factor = framed
+      ? Math.min(COLS / box.width, ROWS / box.height)
+      : Math.min(MAX_WIDTH / box.width, ROWS / box.height);
+    const target = (side: number) => Math.max(1, Math.round(side * factor));
+    small = small.map((frame) => scale(frame, box, target(box.width), target(box.height)));
+  }
+  const all = Float32Array.from(small.flatMap(({ values }) => [...values]));
+  const best = bestThreshold({ width: all.length, height: 1, values: all });
+  const threshold = Math.max(0.02, Math.min(0.98, best - brightness / 2));
+  return small.map((frame) => {
+    const picture = toBitmap(frame, threshold, dither);
+    const space = framed ? COLS - frame.width : 0;
+    const fitted = crop(picture, {
+      x: -Math.floor(space / 2),
+      y: -Math.floor((ROWS - frame.height) / 2),
+      width: framed ? COLS : frame.width,
+      height: ROWS,
+    });
+    return framed ? fitted : trimSides(fitted);
+  });
 }
