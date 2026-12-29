@@ -117,14 +117,14 @@ globalThis.document?.addEventListener("visibilitychange", () => {
 
 export function newMessage(change: Partial<NewMessage> = {}): Message {
   return {
-    id: newId(),
     content: { kind: "text", text: "", inlays: [], font: "bold", twoLines: false },
     mode: "left",
-    speed: 4,
+    speed: 6,
     flash: false,
     marquee: false,
     invert: false,
     ...change,
+    id: newId(),
   };
 }
 

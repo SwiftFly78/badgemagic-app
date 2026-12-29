@@ -1,0 +1,80 @@
+:root {
+  color-scheme: light dark;
+
+  --band: light-dark(oklch(0.45 0.2 264), oklch(0.27 0.115 266));
+  --on-band: light-dark(oklch(1 0 0), oklch(0.96 0.012 264));
+  --on-band-soft: light-dark(oklch(0.92 0.04 264), oklch(0.8 0.06 264));
+  --band-raised: light-dark(oklch(0.515 0.195 264), oklch(0.36 0.125 266));
+  --band-action: light-dark(oklch(1 0 0), oklch(0.8 0.11 262));
+  --on-band-action: light-dark(oklch(0.42 0.2 264), oklch(0.2 0.06 266));
+
+  --sheet: light-dark(oklch(0.985 0.004 264), oklch(0.185 0.022 268));
+  --raised: light-dark(oklch(1 0 0), oklch(0.235 0.026 268));
+  --tint: light-dark(oklch(0.942 0.014 264), oklch(0.28 0.03 268));
+  --tint-strong: light-dark(oklch(0.905 0.022 264), oklch(0.33 0.036 268));
+  --line: light-dark(oklch(0.87 0.02 264), oklch(0.36 0.035 268));
+  --line-strong: light-dark(oklch(0.62 0.04 264), oklch(0.58 0.04 268));
+
+  --ink: light-dark(oklch(0.21 0.035 266), oklch(0.95 0.008 266));
+  --ink-soft: light-dark(oklch(0.46 0.035 266), oklch(0.75 0.025 266));
+
+  --accent: light-dark(oklch(0.47 0.21 264), oklch(0.74 0.13 262));
+  --accent-strong: light-dark(oklch(0.4 0.19 264), oklch(0.8 0.11 262));
+  --on-accent: light-dark(oklch(1 0 0), oklch(0.19 0.05 266));
+  --accent-tint: light-dark(oklch(0.93 0.04 264), oklch(0.33 0.085 264));
+  --on-accent-tint: light-dark(oklch(0.36 0.17 264), oklch(0.88 0.07 262));
+
+  --danger: light-dark(oklch(0.51 0.19 27), oklch(0.74 0.15 25));
+  --danger-tint: light-dark(oklch(0.95 0.03 25), oklch(0.31 0.07 25));
+  --ok: light-dark(oklch(0.47 0.12 155), oklch(0.78 0.14 155));
+  --ok-tint: light-dark(oklch(0.95 0.045 155), oklch(0.3 0.06 155));
+  --warn: light-dark(oklch(0.42 0.09 70), oklch(0.86 0.12 85));
+  --warn-tint: light-dark(oklch(0.955 0.055 90), oklch(0.32 0.055 80));
+
+  --case: oklch(0.17 0.012 266);
+  --case-raised: oklch(0.25 0.016 266);
+  --case-edge: oklch(0.36 0.02 266);
+  --on-case: oklch(0.95 0.008 266);
+  --on-case-soft: oklch(0.76 0.02 266);
+
+  --radius-small: 0.5rem;
+  --radius: 0.75rem;
+  --radius-large: 1rem;
+  --radius-sheet: 1.75rem;
+
+  --shadow-case: 0 0.75rem 1.75rem -0.75rem oklch(0.12 0.06 266 / 0.65);
+  --shadow-float: 0 1rem 2.5rem -0.75rem oklch(0.15 0.05 266 / 0.45);
+
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --quick: 140ms;
+  --calm: 220ms;
+
+  --gutter: 1rem;
+  --rail: 5.5rem;
+  --tap: 2.75rem;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (min-width: 60rem) {
+  :root {
+    --gutter: 2rem;
+  }
+}
+
+@media (pointer: fine) {
+  :root {
+    --tap: 2.5rem;
+  }
+}

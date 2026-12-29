@@ -1,0 +1,36 @@
+.picker__search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.picker__group {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.picker__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.picker__item {
+  display: grid;
+  place-items: center;
+  min-width: 3.25rem;
+  height: 3.25rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius);
+  transition: background var(--quick);
+}
+
+.picker__item:hover,
+.picker__item:focus-visible {
+  background: var(--accent-tint);
+  color: var(--on-accent-tint);
+}
+
+.picker__item .pixels {
+  max-width: 7rem;
+}

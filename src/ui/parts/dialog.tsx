@@ -1,0 +1,50 @@
+import { X } from "lucide-react";
+import { type ReactNode, useEffect, useId, useRef } from "react";
+import { useText } from "~/i18n";
+import { IconButton } from "./button";
+
+interface Props {
+  title: string;
+  onClose: () => void;
+  large?: boolean;
+  /** Set while closing would lose or break something. */
+  locked?: boolean;
+  children: ReactNode;
+}
+
+/** Rendered only while it is open. On phones it comes from below. */
+export function Dialog({ title, onClose, large, locked, children }: Props) {
+  const t = useText();
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const element = dialog.current;
+    if (element && !element.open) element.showModal();
+    return () => element?.close();
+  }, []);
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: Escape closes a dialog already
+    <dialog
+      ref={dialog}
+      className={large ? "dialog dialog--large" : "dialog"}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!locked) onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && !locked) onClose();
+      }}
+    >
+      <div className="dialog__frame">
+        <header className="dialog__head">
+          <h2 id={id}>{title}</h2>
+          {!locked && <IconButton icon={X} label={t.close} onClick={onClose} />}
+        </header>
+        <div className="dialog__body">{children}</div>
+      </div>
+    </dialog>
+  );
+}
