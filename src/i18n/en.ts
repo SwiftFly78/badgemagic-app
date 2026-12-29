@@ -11,6 +11,7 @@ const en = {
   more: "More",
   retry: "Try again",
   copy: "Copy",
+  copied: "Copied",
   cut: "Cut",
   paste: "Paste",
   justNow: "Just now",
@@ -49,8 +50,103 @@ const en = {
     missingHint: "It was deleted, or it was made in another browser.",
   },
 
-  send: { title: "Send to badge" },
-  share: { title: "Share" },
+  send: {
+    title: "Send to badge",
+    way: "How to send",
+    cable: "USB cable",
+    switchOn: "Hold the upper button of the badge until it switches on.",
+    press: "Press the same button once more. The badge shows %.",
+    pick: "Choose your badge from the list of the browser.",
+    plug: "Connect the badge with a USB cable that can also carry data.",
+    pickPort: "Choose your badge from the list of the browser.",
+    symbol: "the Bluetooth symbol",
+    choose: "Choose badge",
+    other: "Other badge",
+    waiting: (name: string) => (name ? `Looking for ${name} …` : "Looking for your badge …"),
+    notListed:
+      "No badge in the list? Bring it close, check that it shows the Bluetooth symbol, and that no other phone is connected to it.",
+    menu: "If your badge has a menu: hold the lower button, go to BT-PAIRING and hold the upper button.",
+    sending: "Sending",
+    stayClose: "Keep the badge close until it is done.",
+    done: "Your badge has it",
+    doneHint: "It restarts and then shows your design.",
+  },
+
+  pin: {
+    label: "PIN",
+    ask: "This badge is protected. Type in the four digits it shows.",
+    again: "That was not the right PIN. Look at the badge again.",
+    done: "Continue",
+  },
+
+  support: {
+    title: "This browser cannot talk to a badge",
+    ios: "Browsers on iPhone and iPad have no access to Bluetooth. The free browser Bluefy has it:",
+    android: "Open this page in Chrome, Edge or Samsung Internet.",
+    linux:
+      "On Linux, Bluetooth has to be allowed first: open this address in a new tab, choose “Enabled” and restart the browser.",
+    desktop: "Open this page in Chrome or Edge.",
+    takeAlong: "This link takes your design along to the other browser.",
+    openThere: "Open this address in the other browser.",
+  },
+
+  problems: {
+    linuxRule:
+      "Linux does not give access by itself. Run this once in a terminal, then plug the badge in again:",
+    unsupported: {
+      title: "This badge cannot do that",
+      help: "It needs the open firmware for this.",
+    },
+    "bluetooth-off": {
+      title: "Bluetooth is off",
+      help: "Switch it on in the settings of your device, then try again.",
+    },
+    cancelled: { title: "No badge chosen", help: "Choose your badge from the list." },
+    unreachable: {
+      title: "The badge does not answer",
+      help: "Bring it close and press its upper button until it shows the Bluetooth symbol.",
+    },
+    interrupted: {
+      title: "The connection was lost",
+      help: "Nothing is broken. Keep the badge close and try again.",
+    },
+    rejected: {
+      title: "The badge refused",
+      help: "Switch it off and on again, then give it another try.",
+    },
+    "no-access": {
+      title: "No access to the cable",
+      help: "Close other programs that use the badge and plug it in again.",
+    },
+    "wrong-chip": {
+      title: "This is a different kind of device",
+      help: "Its chip does not fit to this firmware. Nothing was changed.",
+    },
+    "wrong-file": {
+      title: "This firmware does not fit",
+      help: "The file is not made for this badge. Nothing was changed.",
+    },
+    "download-failed": {
+      title: "The firmware could not be loaded",
+      help: "Check your internet connection and try again.",
+    },
+    "flash-failed": {
+      title: "The update did not work",
+      help: "Start the badge in update mode again and repeat it. The badge can always be updated again.",
+    },
+    "too-large": {
+      title: "Too much for the badge",
+      help: "Shorten a text or remove a message.",
+    },
+    unknown: { title: "That did not work", help: "Try it again." },
+  },
+
+  share: {
+    title: "Share",
+    copyLink: "Copy link",
+    copied: "Link copied",
+    notCopied: "The browser does not allow copying.",
+  },
 
   cliparts: {
     title: "Cliparts",

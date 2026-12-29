@@ -24,6 +24,8 @@ export interface Settings {
   firmware: Firmware;
   brightness: Brightness;
   connection: Connection;
+  /** The browser's id of the badge that was used last. */
+  badge: string | null;
   /** Hints the user has closed. */
   dismissed: readonly string[];
 }
@@ -37,6 +39,7 @@ const DEFAULTS: Settings = {
   firmware: "auto",
   brightness: 100,
   connection: "bluetooth",
+  badge: null,
   dismissed: [],
 };
 
@@ -58,6 +61,7 @@ export function readSettings(text: string | null): Settings {
     firmware: oneOf(FIRMWARES, json.firmware, DEFAULTS.firmware),
     brightness: oneOf(BRIGHTNESS, json.brightness, DEFAULTS.brightness),
     connection: oneOf(CONNECTIONS, json.connection, DEFAULTS.connection),
+    badge: typeof json.badge === "string" ? json.badge : null,
     dismissed: Array.isArray(json.dismissed)
       ? json.dismissed.filter((entry) => typeof entry === "string")
       : [],

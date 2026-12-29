@@ -10,11 +10,16 @@ const REPORT_PAUSE_MS = 50;
 const isBadge = (device: HIDDevice) =>
   device.vendorId === BADGE.vendorId && device.productId === BADGE.productId;
 
+/** A badge on the cable the user picked before. */
+export async function knownUsbBadge(): Promise<HIDDevice | undefined> {
+  return (await navigator.hid?.getDevices().catch(() => []))?.find(isBadge);
+}
+
 /** Finds the badge on the cable. Has to be called from a click. */
 export async function chooseUsbBadge(): Promise<HIDDevice> {
   const { hid } = navigator;
   if (!hid) throw new BadgeError("unsupported");
-  const known = (await hid.getDevices()).find(isBadge);
+  const known = await knownUsbBadge();
   if (known) return known;
   const [chosen] = await hid.requestDevice({ filters: [BADGE] });
   if (!chosen) throw new BadgeError("cancelled");

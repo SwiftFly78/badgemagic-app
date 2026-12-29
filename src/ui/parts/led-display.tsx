@@ -21,12 +21,14 @@ interface Props {
   /** Describes what can be seen. Without it the picture is only decoration. */
   label?: string;
   onIndex?: (index: number) => void;
+  /** Shown instead of the messages. */
+  still?: Uint16Array;
 }
 
 const DARK = new Uint16Array(COLS);
 
 /** The display of the badge. While it does not play it shows a typical moment. */
-export function LedDisplay({ messages, playing, start = "", label, onIndex }: Props) {
+export function LedDisplay({ messages, playing, start = "", label, onIndex, still }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const color = useLedColor();
@@ -64,8 +66,8 @@ export function LedDisplay({ messages, playing, start = "", label, onIndex }: Pr
       paintLeds(context, columns, { pitch, color, left, top });
     };
     const [first] = messages;
-    if (!first) {
-      paint(DARK);
+    if (still || !first) {
+      paint(still ?? DARK);
       return;
     }
     if (!playing) {
@@ -89,7 +91,7 @@ export function LedDisplay({ messages, playing, start = "", label, onIndex }: Pr
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [messages, playing, start, width, color]);
+  }, [messages, playing, start, width, color, still]);
 
   return (
     <canvas
