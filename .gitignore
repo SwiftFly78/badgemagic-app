@@ -64,3 +64,15 @@ untranslated.json
 .fvm/
 #vscode folder
 .vscode/android/build/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Web app
+node_modules/
+/dist/
+/test-results/
+/playwright-report/
+*.tsbuildinfo
