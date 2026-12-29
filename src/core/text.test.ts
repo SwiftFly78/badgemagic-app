@@ -130,3 +130,20 @@ describe("text", () => {
     expect(toRows(pages[0]!)[0]).toBe("#####....##");
   });
 });
+
+it("puts emojis beside two lines", () => {
+  const heart = fromRows(Array(11).fill("###"));
+  const emoji = (char: string) => (char === "❤️" ? heart : undefined);
+  const source = { text: "ab ❤️ cd", inlays: [], font: "bold", twoLines: true } as const;
+  const [strip] = layoutText(source, false, { emoji }).pages;
+  const same = layoutText({ ...source, text: `ab ${INLAY} cd`, inlays: [heart] }, false).pages[0]!;
+  expect(toRows(strip!)).toEqual(toRows(same));
+  expect(toRows(strip!)[0]).toContain("###");
+});
+
+it("does not cut letters of system fonts into two lines", () => {
+  const draw = () => fromRows(Array(11).fill("#####"));
+  const source = { text: "नमस्ते", inlays: [], font: "bold" } as const;
+  expect(layoutText({ ...source, twoLines: false }, true, { draw }).missing).toEqual([]);
+  expect(layoutText({ ...source, twoLines: true }, true, { draw }).missing.join("")).toBe("नमस्ते");
+});

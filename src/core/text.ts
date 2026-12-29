@@ -102,7 +102,8 @@ class Typesetter {
   }
 
   private drawn(text: string): Bitmap {
-    const picture = this.extras.draw?.(text, this.font);
+    // System fonts need all rows.
+    const picture = this.source.twoLines ? null : this.extras.draw?.(text, this.font);
     if (picture && widthOf(picture)) return picture;
     for (const char of graphemes(text)) this.missing.add(char);
     return MISSING;
@@ -252,9 +253,29 @@ function fillPages(pictures: readonly Bitmap[]): Bitmap[] {
   return pages.map((page) => centered(join(page, PICTURE_GAP)));
 }
 
+/** Emojis are as high as both lines, so they stand beside them like other pictures. */
+function takeEmojis(source: TextSource, font: Font, extras: Extras): TextSource {
+  const inlays: Bitmap[] = [];
+  let used = 0;
+  const text = graphemes(source.text).map((char) => {
+    const picture =
+      char === INLAY
+        ? source.inlays[used++]
+        : font.glyph(char.normalize("NFC"))
+          ? undefined
+          : extras.emoji?.(char);
+    if (!picture) return char;
+    inlays.push(picture);
+    return INLAY;
+  });
+  return { ...source, text: text.join(""), inlays };
+}
+
 /** One long strip for scrolling, or pages as wide as the display. */
-export function layoutText(source: TextSource, paged: boolean, extras: Extras = {}): Layout {
-  const setter = new Typesetter(source, getFont(source.twoLines ? "tiny" : source.font), extras);
+export function layoutText(typed: TextSource, paged: boolean, extras: Extras = {}): Layout {
+  const font = getFont(typed.twoLines ? "tiny" : typed.font);
+  const source = typed.twoLines ? takeEmojis(typed, font, extras) : typed;
+  const setter = new Typesetter(source, font, extras);
   let pages: Bitmap[];
   if (source.twoLines) {
     const pictures = twoLinePictures(setter, source, paged);
