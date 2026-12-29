@@ -1,11 +1,15 @@
 import { useEffect } from "react";
 import { applyLanguage, useText } from "~/i18n";
 import { useSettings } from "~/storage/settings";
+import { ClipartsPage } from "./cliparts/cliparts-page";
 import { DesignPage } from "./design/design-page";
 import { DesignsPage } from "./designs/designs-page";
+import { DevicePage } from "./device/device-page";
 import { ClipartStudio, MessageStudio } from "./draw/draw-pages";
 import { Toasts } from "./parts/toast";
 import { useRoute } from "./route";
+import { LinkDialog } from "./share/link-dialog";
+import { Receiver } from "./share/receive";
 import { Page, Shell } from "./shell";
 
 export function App() {
@@ -25,6 +29,8 @@ export function App() {
   if (route.page === "designs" || route.page === "unknown" || route.page === "import")
     page = <DesignsPage />;
   if (route.page === "design") page = <DesignPage id={route.id} />;
+  if (route.page === "cliparts") page = <ClipartsPage />;
+  if (route.page === "device") page = <DevicePage />;
 
   const studio =
     route.page === "draw" ? (
@@ -35,7 +41,13 @@ export function App() {
 
   return (
     <>
-      {studio || <Shell route={route}>{page}</Shell>}
+      {studio || (
+        <Shell route={route}>
+          {page}
+          {route.page === "import" && <LinkDialog key={route.code} code={route.code} />}
+          <Receiver />
+        </Shell>
+      )}
       <Toasts />
     </>
   );

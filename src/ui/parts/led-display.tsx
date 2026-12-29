@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { COLS, ROWS } from "~/core/bitmap";
 import type { Encoded } from "~/core/encode";
 import { drawStep, posterStep, showAt } from "~/core/player";
+import { mirror, useSession } from "~/device/session";
 import { useSettings } from "~/storage/settings";
 import { LED_HEX, paintLeds } from "./leds";
 
@@ -23,15 +24,18 @@ interface Props {
   onIndex?: (index: number) => void;
   /** Shown instead of the messages. */
   still?: Uint16Array;
+  /** Also shown on a connected badge, if the user wants that. */
+  live?: boolean;
 }
 
 const DARK = new Uint16Array(COLS);
 
 /** The display of the badge. While it does not play it shows a typical moment. */
-export function LedDisplay({ messages, playing, start = "", label, onIndex, still }: Props) {
+export function LedDisplay({ messages, playing, start = "", label, onIndex, still, live }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(0);
   const color = useLedColor();
+  const mirrors = useSession((session) => session.mirroring) && live;
   const clock = useRef({ start, elapsed: 0 });
   const report = useRef(onIndex);
   report.current = onIndex;
@@ -64,6 +68,7 @@ export function LedDisplay({ messages, playing, start = "", label, onIndex, stil
       painted = key;
       context.clearRect(0, 0, element.width, element.height);
       paintLeds(context, columns, { pitch, color, left, top });
+      if (mirrors) void mirror(columns);
     };
     const [first] = messages;
     if (still || !first) {
@@ -91,7 +96,7 @@ export function LedDisplay({ messages, playing, start = "", label, onIndex, stil
     };
     request = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(request);
-  }, [messages, playing, start, width, color, still]);
+  }, [messages, playing, start, width, color, still, mirrors]);
 
   return (
     <canvas

@@ -35,8 +35,9 @@ import { tell } from "../parts/toast";
 import { loadOf, previewsOf, titleOf } from "../preview";
 import { go, goBack } from "../route";
 import { SendDialog } from "../send/send-dialog";
+import { useReceiver } from "../share/receive";
 import { ShareDialog } from "../share/share-dialog";
-import { MessageStrip } from "./message-strip";
+import { addMessages, MessageStrip } from "./message-strip";
 import { MotionPanel } from "./motion-panel";
 import { AnimationPanel, DrawingPanel, EMPTY_DRAWING, EMPTY_FRAMES } from "./picture-panels";
 import { TextPanel } from "./text-panel";
@@ -144,6 +145,7 @@ function Designer({ badge }: { badge: Badge }) {
   };
 
   useKeys(id, () => setPlaying((now) => !now));
+  useReceiver((added) => addMessages(badge, added, select));
 
   const sendButton = (
     <Button
@@ -225,6 +227,7 @@ function Designer({ badge }: { badge: Badge }) {
               playing={playing}
               start={start}
               label={t.preview.label}
+              live
               onIndex={setPlayingIndex}
             />
           </div>

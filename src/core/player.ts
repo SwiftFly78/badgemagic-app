@@ -150,6 +150,34 @@ function drawMarquee(frame: Uint16Array, step: number): void {
   frame[COLS - 1] = pattern >> ((step + 3) % 4);
 }
 
+export interface Picture {
+  columns: Uint16Array;
+  /** Milliseconds. */
+  duration: number;
+}
+
+/** Everything the display shows, equal pictures are joined. */
+export function filmOf(messages: readonly Encoded[], maxPictures: number): Picture[] {
+  const total = totalMs(messages);
+  const film: Picture[] = [];
+  let start = 0;
+  for (const message of messages) {
+    const length = durationMs(message);
+    const step = stepMs(message.speed);
+    const natural = message.marquee ? Math.min(step, MARQUEE_MS) : step;
+    const tick = Math.max(natural, total / maxPictures);
+    for (let time = 0; time < length; time += tick) {
+      const { columns } = showAt(messages, start + time);
+      const duration = Math.min(tick, length - time);
+      const last = film.at(-1);
+      if (last?.columns.every((column, x) => column === columns[x])) last.duration += duration;
+      else film.push({ columns, duration });
+    }
+    start += length;
+  }
+  return film;
+}
+
 export interface Shown {
   columns: Uint16Array;
   /** Which message is playing. */

@@ -1,6 +1,7 @@
 import { GifReader, GifWriter } from "omggif";
 import { COLS, ROWS } from "./bitmap";
 import type { Pixels } from "./image";
+import type { Picture } from "./player";
 
 export interface GifFrame extends Pixels {
   /** Milliseconds. */
@@ -32,13 +33,8 @@ export function readGif(bytes: Uint8Array): GifFrame[] {
   return frames;
 }
 
-export interface DisplayFrame {
-  columns: Uint16Array;
-  duration: number;
-}
-
 /** Draws the display like a badge: round LEDs on a dark ground. */
-export function writeGif(frames: readonly DisplayFrame[], color: string, size = 10): Uint8Array {
+export function writeGif(frames: readonly Picture[], color: string, size = 8): Uint8Array {
   const margin = size;
   const width = COLS * size + 2 * margin;
   const height = ROWS * size + 2 * margin;
@@ -51,11 +47,17 @@ export function writeGif(frames: readonly DisplayFrame[], color: string, size = 
   const palette = [0x121214, 0x26262b, mix(0.45), mix(1)];
   const dot = Uint8Array.from({ length: size * size }, (_, i) => {
     const distance = Math.hypot((i % size) + 0.5 - size / 2, Math.floor(i / size) + 0.5 - size / 2);
-    return distance < size * 0.36 ? 2 : distance < size * 0.46 ? 1 : 0;
+    return distance < size * 0.4 ? 2 : distance < size * 0.49 ? 1 : 0;
   });
   const buffer = new Uint8Array(1024 + frames.length * (width * height * 1.5 + 1024));
   const writer = new GifWriter(buffer as Buffer, width, height, { loop: 0, palette });
+  let time = 0;
+  let written = 0;
   for (const { columns, duration } of frames) {
+    // Times are stored in steps of 10 ms, the rest is carried over.
+    time += duration / 10;
+    const delay = Math.max(2, Math.round(time - written));
+    written += delay;
     const pixels = new Uint8Array(width * height);
     for (let x = 0; x < COLS; x++)
       for (let y = 0; y < ROWS; y++) {
@@ -68,9 +70,7 @@ export function writeGif(frames: readonly DisplayFrame[], color: string, size = 
           pixels[at] = on ? part + 1 : part === 2 ? 1 : 0;
         }
       }
-    writer.addFrame(0, 0, width, height, pixels as unknown as number[], {
-      delay: Math.max(2, Math.round(duration / 10)),
-    });
+    writer.addFrame(0, 0, width, height, pixels as unknown as number[], { delay });
   }
   return buffer.slice(0, writer.end());
 }

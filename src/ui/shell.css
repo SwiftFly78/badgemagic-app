@@ -113,6 +113,16 @@
   gap: 0.875rem;
 }
 
+@media (max-width: 59.99rem) {
+  :root:has(.nav, .designer) {
+    --toast-room: 5.5rem;
+  }
+
+  :root:has(.studio) {
+    --toast-room: 12.5rem;
+  }
+}
+
 @media (min-width: 60rem) {
   .shell {
     grid-template: "nav main" minmax(0, 1fr) / calc(var(--rail) + var(--safe-left)) minmax(0, 1fr);

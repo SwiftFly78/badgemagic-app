@@ -465,6 +465,10 @@
     overlay var(--calm) allow-discrete;
 }
 
+.dialog:focus-visible {
+  outline: none;
+}
+
 .dialog[open] {
   display: flex;
   opacity: 1;
@@ -632,5 +636,10 @@
 
 .hint {
   color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.error {
+  color: var(--danger);
   font-size: 0.9375rem;
 }

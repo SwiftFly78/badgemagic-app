@@ -17,7 +17,6 @@ import {
 import { fromSegments } from "./encode";
 import { FONTS, type FontId } from "./fonts";
 import {
-  type Badge,
   type Content,
   isPaged,
   MAX_MESSAGES,
@@ -34,7 +33,7 @@ import { INLAY } from "./text";
 export type NewMessage = Omit<Message, "id">;
 export interface NewBadge {
   name: string;
-  messages: NewMessage[];
+  messages: readonly NewMessage[];
 }
 export interface NewClipart {
   name: string;
@@ -143,7 +142,7 @@ function writeMessage({ content, mode, speed, ...effects }: NewMessage): Json {
 }
 
 export function writePackage(
-  badges: readonly Pick<Badge, "name" | "messages">[],
+  badges: readonly NewBadge[],
   cliparts: readonly NewClipart[] = [],
 ): Json {
   return {
@@ -329,7 +328,7 @@ function fromBase64Url(text: string): Uint8Array<ArrayBuffer> {
 }
 
 /** The part of a link that carries a badge. */
-export async function packLink(badge: Pick<Badge, "name" | "messages">): Promise<string> {
+export async function packLink(badge: NewBadge): Promise<string> {
   const text = new TextEncoder().encode(JSON.stringify(writePackage([badge])));
   return toBase64Url(await convert(text, new CompressionStream("deflate-raw")));
 }

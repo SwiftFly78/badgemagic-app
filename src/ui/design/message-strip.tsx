@@ -9,7 +9,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { writePackage } from "~/core/exchange";
+import { type NewMessage, writePackage } from "~/core/exchange";
 import { type Badge, isBlankMessage, MAX_MESSAGES } from "~/core/message";
 import { getText, useText } from "~/i18n";
 import { copyPackage, readClipboard } from "~/platform/clipboard";
@@ -20,6 +20,7 @@ import { Menu } from "../parts/menu";
 import { tell } from "../parts/toast";
 import { useReorder } from "../parts/use-reorder";
 import { previewOf } from "../preview";
+import { receiveClip } from "../share/receive";
 
 interface Props {
   badge: Badge;
@@ -41,16 +42,19 @@ export function moveMessage(id: string, from: number, to: number): void {
   );
 }
 
-export async function pasteMessage(badge: Badge, onSelect: (id: string) => void): Promise<void> {
-  const t = getText();
-  const clip = await readClipboard();
-  if (clip?.kind !== "package" || !clip.content.badges.length) return tell(t.nothingToPaste);
-  const added = clip.content.badges
-    .flatMap(({ messages }) => messages)
-    .slice(0, MAX_MESSAGES - badge.messages.length)
-    .map((message) => newMessage(message));
-  if (!added.length) return tell(t.message.full);
-  changeBadge(badge.id, (now) => ({ ...now, messages: [...now.messages, ...added] }));
+/** Empty messages at the end are replaced. */
+export function addMessages(
+  { id, messages }: Badge,
+  wanted: readonly NewMessage[],
+  onSelect: (id: string) => void,
+): void {
+  const kept = messages.slice(0, messages.findLastIndex((entry) => !isBlankMessage(entry)) + 1);
+  const added = wanted.slice(0, MAX_MESSAGES - kept.length).map((entry) => newMessage(entry));
+  if (!added.length) {
+    tell(getText().message.full);
+    return;
+  }
+  changeBadge(id, (now) => ({ ...now, messages: [...kept, ...added] }));
   onSelect(added.at(-1)!.id);
 }
 
@@ -137,7 +141,7 @@ export function MessageStrip({ badge, selected, playing, onSelect }: Props) {
             label: t.message.paste,
             icon: ClipboardPaste,
             disabled: full,
-            onSelect: () => void pasteMessage(badge, onSelect),
+            onSelect: () => void readClipboard().then(receiveClip),
           },
           messages.length > 1 && {
             label: t.message.moveBack,

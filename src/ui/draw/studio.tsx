@@ -23,6 +23,8 @@ import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import {
   type Bitmap,
   blank,
+  COLS,
+  crop,
   inkBox,
   isEmpty,
   ROWS,
@@ -54,6 +56,7 @@ import {
   visible,
 } from "~/core/sketch";
 import { layoutText } from "~/core/text";
+import { mirror, useSession } from "~/device/session";
 import { useText } from "~/i18n";
 import { type Clip, copyPicture, readClipboard, readTransfer } from "~/platform/clipboard";
 import { extras } from "~/platform/draw-text";
@@ -334,6 +337,11 @@ export function Studio(props: Props) {
   }, []);
 
   const picture = useMemo(() => visible(sketch), [sketch]);
+  const mirroring = useSession((session) => session.mirroring);
+  const page = Math.floor(Math.max(0, center().x) / COLS) * COLS;
+  useEffect(() => {
+    if (mirroring) void mirror(crop(picture, { x: page, y: 0, width: COLS, height: ROWS }).columns);
+  }, [mirroring, picture, page]);
   const zoomed = !!view && area.width / view.pitch < columns;
   const before = animated && ghost && !playing ? sketch.frames[sketch.at - 1] : undefined;
 

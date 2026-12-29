@@ -2,7 +2,17 @@ import { describe, expect, it } from "vitest";
 import { COLS, inkBox } from "./bitmap";
 import { type Encoded, encodeMessage, OPEN } from "./encode";
 import { type Message, MODES, type Mode } from "./message";
-import { drawStep, durationMs, posterStep, showAt, stepCount } from "./player";
+import {
+  drawStep,
+  durationMs,
+  filmOf,
+  frameMs,
+  posterStep,
+  showAt,
+  speedFor,
+  stepCount,
+  totalMs,
+} from "./player";
 import { lines, message, rowsOf } from "./testing";
 
 const encode = (content: Parameters<typeof message>[0], mode: Mode, more: Partial<Message> = {}) =>
@@ -122,5 +132,28 @@ describe("player", () => {
     const [top, ...rest] = rowsOf(showAt([encode("A", "fixed", { marquee: true })], 0).columns);
     expect(top!.slice(1, -1).match(/#/g)).toHaveLength(10);
     expect(rest.at(-1)!.slice(1, -1).match(/#/g)).toHaveLength(11);
+  });
+});
+
+describe("film", () => {
+  const still = encodeMessage(message("#", { mode: "fixed" }), OPEN);
+  const moving = encodeMessage(message("#", { mode: "left", marquee: true }), OPEN);
+  const sum = (messages: Encoded[], max: number) =>
+    filmOf(messages, max).reduce((time, { duration }) => time + duration, 0);
+
+  it("joins equal pictures", () => {
+    expect(filmOf([still], 500)).toHaveLength(1);
+  });
+
+  it("takes as long as the badge, however few pictures are allowed", () => {
+    for (const max of [500, 20])
+      expect(sum([still, moving], max)).toBeCloseTo(totalMs([still, moving]));
+    expect(filmOf([moving], 20).length).toBeLessThanOrEqual(21);
+  });
+
+  it("finds the speed that fits to the frames of a GIF", () => {
+    expect(speedFor(frameMs(3))).toBe(3);
+    expect(speedFor(1)).toBe(8);
+    expect(speedFor(9999)).toBe(1);
   });
 });

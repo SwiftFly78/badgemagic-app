@@ -336,6 +336,16 @@
   color: var(--ink-soft);
 }
 
+@media (max-width: 30rem) {
+  .studio__head .studio__size > svg {
+    display: none;
+  }
+
+  .studio__head .designer__name {
+    font-size: 1.0625rem;
+  }
+}
+
 @media (max-width: 24rem) {
   .tool {
     padding-inline: 0;

@@ -41,6 +41,6 @@ export function titleOf(badge: Pick<Badge, "name" | "messages">): string {
     .trim();
   if (words) return words.length > 60 ? `${words.slice(0, 58).trimEnd()} …` : words;
   const filled = badge.messages.find((message) => !isBlankMessage(message));
-  if (!filled || filled.content.kind === "text") return t.empty;
+  if (!filled) return t.empty;
   return filled.content.kind === "frames" ? t.animation : t.drawing;
 }

@@ -19,9 +19,12 @@ export function Dialog({ title, onClose, large, locked, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    const element = dialog.current;
-    if (element && !element.open) element.showModal();
-    return () => element?.close();
+    const element = dialog.current!;
+    if (!element.open) element.showModal();
+    // Otherwise the browser would choose the close button.
+    const first = matchMedia("(pointer: fine)").matches && element.querySelector("[data-first]");
+    (first instanceof HTMLElement ? first : element).focus();
+    return () => element.close();
   }, []);
 
   return (
@@ -30,6 +33,7 @@ export function Dialog({ title, onClose, large, locked, children }: Props) {
       ref={dialog}
       className={large ? "dialog dialog--large" : "dialog"}
       aria-labelledby={id}
+      tabIndex={-1}
       onCancel={(event) => {
         event.preventDefault();
         if (!locked) onClose();
