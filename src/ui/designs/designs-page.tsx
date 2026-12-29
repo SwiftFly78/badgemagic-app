@@ -1,8 +1,10 @@
-import { FolderInput, Plus, TriangleAlert } from "lucide-react";
+import { FolderInput, MonitorDown, Plus, TriangleAlert } from "lucide-react";
 import { type FormEvent, useDeferredValue, useMemo, useState } from "react";
 import type { Badge } from "~/core/message";
 import { useText } from "~/i18n";
+import { useApp } from "~/platform/app";
 import { addBadge, newMessage, useLibrary } from "~/storage/library";
+import { changeSettings, useSettings } from "~/storage/settings";
 import { Button } from "../parts/button";
 import { Note } from "../parts/controls";
 import { LedDisplay, prefersCalm } from "../parts/led-display";
@@ -88,6 +90,30 @@ function Ideas({ title }: { title: string }) {
   );
 }
 
+/** Offered once there is something to come back for. */
+function InstallHint() {
+  const t = useText();
+  const install = useApp((app) => app.install);
+  const dismissed = useSettings((settings) => settings.dismissed);
+  if (!install || dismissed.includes("install")) return null;
+  return (
+    <Note icon={MonitorDown}>
+      <p>{t.app.installHint}</p>
+      <div className="buttons">
+        <Button look="primary" onClick={install}>
+          {t.app.install}
+        </Button>
+        <Button
+          look="plain"
+          onClick={() => changeSettings({ dismissed: [...dismissed, "install"] })}
+        >
+          {t.app.later}
+        </Button>
+      </div>
+    </Note>
+  );
+}
+
 export function DesignsPage() {
   const t = useText();
   const { badges, status, unsaved } = useLibrary();
@@ -134,6 +160,7 @@ export function DesignsPage() {
           {t.designs.unsaved}
         </Note>
       )}
+      {!first && <InstallHint />}
       {badges.length >= SEARCH_FROM && (
         <input
           type="search"

@@ -9,6 +9,10 @@ export type Route =
   | { page: "device" }
   | { page: "settings" }
   | { page: "import"; code: string }
+  /** Starts an empty design. */
+  | { page: "new" }
+  /** Something came from another app. */
+  | { page: "shared" }
   | { page: "unknown" };
 
 export function parseRoute(hash: string): Route {
@@ -27,7 +31,8 @@ export function parseRoute(hash: string): Route {
     return { page: "draw", id, messageId };
   if (page === "design" && id) return { page: "design", id };
   if (page === "cliparts") return id ? { page: "clipart", id } : { page: "cliparts" };
-  if (page === "device" || page === "settings") return { page };
+  if (page === "device" || page === "settings" || page === "new" || page === "shared")
+    return { page };
   if (page === "import" && id) return { page: "import", code: id };
   return { page: "unknown" };
 }
@@ -43,6 +48,8 @@ export function pathOf(route: Route): string {
     case "cliparts":
     case "device":
     case "settings":
+    case "new":
+    case "shared":
       return `#/${route.page}`;
     case "import":
       return `#/import/${route.code}`;

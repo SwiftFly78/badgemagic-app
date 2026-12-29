@@ -1,0 +1,54 @@
+.lights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.lights label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--case);
+  cursor: pointer;
+}
+
+.lights input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.lights span {
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+}
+
+.lights label:has(:checked) {
+  outline: 0.1875rem solid var(--accent);
+  outline-offset: -0.0625rem;
+}
+
+.lights label:has(:focus-visible) {
+  outline: 0.1875rem solid var(--ink);
+  outline-offset: 0.0625rem;
+}
+
+.settled {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ok);
+  font-weight: 500;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  color: var(--ink-soft);
+}

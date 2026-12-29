@@ -1,20 +1,13 @@
 import {
   ArrowLeft,
   EllipsisVertical,
-  Eraser,
   Image,
   Keyboard,
-  type LucideIcon,
   Maximize,
   MoveHorizontal,
-  PaintBucket,
-  Pencil,
   Redo2,
-  Shapes,
   Smile,
-  SquareDashedMousePointer,
   SquareX,
-  Type,
   Undo2,
   ZoomIn,
   ZoomOut,
@@ -70,19 +63,12 @@ import { tell } from "../parts/toast";
 import { CanvasView, type Tool } from "./canvas-view";
 import { FramesBar } from "./frames-bar";
 import { ImageDialog } from "./image-dialog";
+import { KeysDialog } from "./keys-dialog";
 import { Overview } from "./overview";
 import { type Clipboard, ToolOptions } from "./tool-options";
+import { TOOLS } from "./tools";
 import { type Area, clampView, firstView, reveal, type View, zoomAt } from "./view";
 import "./studio.css";
-
-const TOOLS: { tool: Tool; icon: LucideIcon; key: string }[] = [
-  { tool: "pencil", icon: Pencil, key: "P" },
-  { tool: "eraser", icon: Eraser, key: "E" },
-  { tool: "shape", icon: Shapes, key: "S" },
-  { tool: "fill", icon: PaintBucket, key: "F" },
-  { tool: "select", icon: SquareDashedMousePointer, key: "A" },
-  { tool: "text", icon: Type, key: "T" },
-];
 
 const OPEN_LAYER = "dialog[open], [popover]:popover-open";
 
@@ -580,42 +566,6 @@ function WidthDialog({
           </Button>
         </div>
       </form>
-    </Dialog>
-  );
-}
-
-function KeysDialog({ animated, onClose }: { animated: boolean; onClose: () => void }) {
-  const t = useText();
-  const rows = [
-    ...TOOLS.map(({ tool, key }) => [key, t.draw.toolNames[tool]]),
-    ["C", t.text.insert],
-    ["Ctrl+Z", t.undo],
-    ["Ctrl+Y", t.redo],
-    ["Ctrl+C", t.copy],
-    ["Ctrl+X", t.cut],
-    ["Ctrl+V", t.paste],
-    ["Ctrl+D", t.duplicate],
-    ["Ctrl+A", t.draw.selectAll],
-    [t.draw.deleteKey, t.delete],
-    ["I", t.draw.invert],
-    ["[  ]", t.draw.brush],
-    [t.draw.arrowKeys, t.draw.arrowKeysDo],
-    [t.draw.shiftKey, t.draw.shiftKeyDoes],
-    [t.draw.rightButton, t.draw.rightButtonDoes],
-    ["+  -  0", t.draw.zoom],
-    [t.draw.spaceKey, t.draw.pan],
-    ...(animated ? [[",  .", t.draw.switchFrame]] : []),
-  ];
-  return (
-    <Dialog title={t.draw.keys} onClose={onClose}>
-      <dl className="keys">
-        {rows.map(([key, text]) => (
-          <div key={key}>
-            <dt>{key}</dt>
-            <dd>{text}</dd>
-          </div>
-        ))}
-      </dl>
     </Dialog>
   );
 }
