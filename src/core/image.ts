@@ -1,0 +1,140 @@
+import { type Bitmap, type Box, blank, plot } from "./bitmap";
+
+/** Brightness from 0 to 1 per pixel, row by row. */
+export interface Gray {
+  width: number;
+  height: number;
+  values: Float32Array;
+}
+
+export interface Pixels {
+  width: number;
+  height: number;
+  /** RGBA, four bytes per pixel. */
+  data: Uint8ClampedArray;
+}
+
+/** Bright pixels become lit. Transparent areas count as dark, or as bright when `inverted`. */
+export function toGray({ width, height, data }: Pixels, inverted: boolean): Gray {
+  const values = new Float32Array(width * height);
+  for (let i = 0; i < values.length; i++) {
+    const at = i * 4;
+    const light = (0.299 * data[at]! + 0.587 * data[at + 1]! + 0.114 * data[at + 2]!) / 255;
+    const alpha = data[at + 3]! / 255;
+    values[i] = alpha * (inverted ? 1 - light : light);
+  }
+  return { width, height, values };
+}
+
+/** Dark drawings on a light or transparent ground have to be inverted to look right. */
+export function looksInverted({ width, height, data }: Pixels): boolean {
+  let border = 0;
+  let borderCount = 0;
+  let ink = 0;
+  let inkCount = 0;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const at = (y * width + x) * 4;
+      const alpha = data[at + 3]! / 255;
+      const light = (data[at]! + data[at + 1]! + data[at + 2]!) / 765;
+      ink += light * alpha;
+      inkCount += alpha;
+      if (x && y && x < width - 1 && y < height - 1) continue;
+      border += alpha > 0.5 ? light : 0;
+      borderCount++;
+    }
+  if (borderCount && border / borderCount > 0.55) return true;
+  return inkCount < width * height * 0.95 && inkCount > 0 && ink / inkCount < 0.45;
+}
+
+/** Averages the covered area, so thin lines survive as gray. */
+export function scale(gray: Gray, box: Box, width: number, height: number): Gray {
+  const values = new Float32Array(width * height);
+  const stepX = box.width / width;
+  const stepY = box.height / height;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const left = box.x + x * stepX;
+      const top = box.y + y * stepY;
+      let sum = 0;
+      let area = 0;
+      for (let v = Math.floor(top); v < top + stepY; v++)
+        for (let u = Math.floor(left); u < left + stepX; u++) {
+          const part =
+            (Math.min(u + 1, left + stepX) - Math.max(u, left)) *
+            (Math.min(v + 1, top + stepY) - Math.max(v, top));
+          if (part <= 0) continue;
+          area += part;
+          if (u >= 0 && v >= 0 && u < gray.width && v < gray.height)
+            sum += part * gray.values[v * gray.width + u]!;
+        }
+      values[y * width + x] = area ? sum / area : 0;
+    }
+  return { width, height, values };
+}
+
+/** The box around everything that is brighter than the ground. */
+export function contentBox({ width, height, values }: Gray): Box {
+  let left = width;
+  let right = -1;
+  let top = height;
+  let bottom = -1;
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      if (values[y * width + x]! < 0.15) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+  if (right < 0) return { x: 0, y: 0, width, height };
+  return { x: left, y: top, width: right - left + 1, height: bottom - top + 1 };
+}
+
+/** The level that separates dark and bright best (Otsu). */
+export function bestThreshold({ values }: Gray): number {
+  const bins = new Array<number>(64).fill(0);
+  for (const value of values) bins[Math.min(63, Math.floor(value * 64))]!++;
+  const all = bins.reduce((sum, count, i) => sum + count * i, 0);
+  let below = 0;
+  let belowSum = 0;
+  let best = -1;
+  const levels: number[] = [];
+  bins.forEach((count, i) => {
+    below += count;
+    belowSum += count * i;
+    const above = values.length - below;
+    if (!below || !above) return;
+    const distance = belowSum / below - (all - belowSum) / above;
+    const spread = below * above * distance * distance;
+    if (spread > best * 1.000001) {
+      best = spread;
+      levels.length = 0;
+    }
+    if (spread >= best * 0.999999) levels.push((i + 1) / 64);
+  });
+  if (!levels.length) return 0.5;
+  return (levels[0]! + levels.at(-1)!) / 2;
+}
+
+export function toBitmap(gray: Gray, threshold: number, dither = false): Bitmap {
+  const { width, height } = gray;
+  const values = Float32Array.from(gray.values);
+  const bitmap = blank(width, height);
+  const add = (x: number, y: number, error: number) => {
+    if (x >= 0 && x < width && y < height) values[y * width + x]! += error;
+  };
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const value = values[y * width + x]!;
+      const on = value >= threshold;
+      plot(bitmap, x, y, on);
+      if (!dither) continue;
+      const error = value - (on ? Math.min(1, 2 * threshold) : 0);
+      add(x + 1, y, (error * 7) / 16);
+      add(x - 1, y + 1, (error * 3) / 16);
+      add(x, y + 1, (error * 5) / 16);
+      add(x + 1, y + 1, error / 16);
+    }
+  return bitmap;
+}
