@@ -342,7 +342,7 @@ Enable Wireless debugging as per the [documentation](https://developer.android.c
 
 ## LICENSE
 
-The application is licensed under the [Apache License 2.0](/LICENSE). Copyright is owned by FOSSASIA and its contributors.
+The original app is licensed under the [Apache License 2.0](LICENSES/Apache-2.0.txt). Copyright is owned by FOSSASIA and its contributors. Everything this fork adds is licensed under the [GNU Affero General Public License, version 3](LICENSE).
 
 ## OTHER BADGE APPS
 
