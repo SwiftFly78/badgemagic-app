@@ -6,16 +6,14 @@ interface Toast {
   id: number;
   text: string;
   action?: { label: string; run: () => void };
-  /** Waits for the user. */
-  stays?: boolean;
 }
 
 const useToast = create<{ toast: Toast | null }>(() => ({ toast: null }));
 let count = 0;
 
 /** Tells what has happened, optionally with a way back. */
-export function tell(text: string, action?: Toast["action"], stays?: boolean): void {
-  useToast.setState({ toast: { id: ++count, text, action, stays } });
+export function tell(text: string, action?: Toast["action"]): void {
+  useToast.setState({ toast: { id: ++count, text, action } });
 }
 
 export function Toasts() {
@@ -24,10 +22,15 @@ export function Toasts() {
 
   useEffect(() => {
     if (!toast) return;
+    const element = box.current!;
+    // The lower edge of the editor is full of buttons, the upper edge of the drawing is free.
+    const board = document.querySelector(".canvas")?.getBoundingClientRect();
+    element.style.inset = board
+      ? `${board.top + 12}px ${innerWidth - board.right}px auto ${board.left}px`
+      : "";
     // Moves above dialogs that were opened later.
-    box.current?.hidePopover();
-    box.current?.showPopover();
-    if (toast.stays) return;
+    element.hidePopover();
+    element.showPopover();
     const timer = setTimeout(() => useToast.setState({ toast: null }), toast.action ? 9000 : 4500);
     return () => clearTimeout(timer);
   }, [toast]);

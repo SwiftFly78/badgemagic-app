@@ -19,6 +19,16 @@ function findOverflow(): string[] {
   return found;
 }
 
+/** Buttons that are hard to hit with a finger. */
+function findSmallButtons(): string[] {
+  return [...document.querySelectorAll<HTMLElement>("button")].flatMap((button) => {
+    const { width, height } = button.getBoundingClientRect();
+    if (!button.checkVisibility() || getComputedStyle(button).display === "contents") return [];
+    const name = button.ariaLabel ?? button.textContent;
+    return Math.min(width, height) < 36 ? `${name}: ${width} x ${height}` : [];
+  });
+}
+
 test.use({ viewport: { width: 320, height: 568 }, fake: { firmware: "open" } });
 
 for (const [name, open] of Object.entries(views))
@@ -26,4 +36,5 @@ for (const [name, open] of Object.entries(views))
     await open(page);
     await expect(page.getByRole("heading").first()).toBeAttached();
     expect(await page.evaluate(findOverflow)).toEqual([]);
+    expect(await page.evaluate(findSmallButtons)).toEqual([]);
   });

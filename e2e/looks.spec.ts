@@ -10,7 +10,9 @@ for (const colorScheme of ["light", "dark"] as const)
       test(`${name} is accessible`, async ({ page }) => {
         await open(page);
         await expect(page.getByRole("heading").first()).toBeVisible();
-        const { violations } = await new AxeBuilder({ page }).analyze();
+        const { violations } = await new AxeBuilder({ page })
+          .options({ rules: { "target-size": { enabled: true } } })
+          .analyze();
         const found = violations.map(({ id, nodes }) => ({
           id,
           nodes: nodes.map(({ target, failureSummary }) => `${target} ${failureSummary}`),

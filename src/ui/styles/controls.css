@@ -58,6 +58,7 @@
 }
 
 .button--icon {
+  flex: none;
   width: var(--tap);
   padding: 0;
   background: transparent;
@@ -594,11 +595,11 @@
   max-width: 32rem;
   min-height: 3rem;
   padding: 0.375rem 0.5rem 0.375rem 1rem;
+  border: 1px solid var(--case-edge);
   border-radius: var(--radius-large);
   background: var(--case);
   color: var(--on-case);
   box-shadow: var(--shadow-float);
-  pointer-events: auto;
   animation: rise var(--calm) var(--ease);
   --focus: var(--on-case);
 }
@@ -608,6 +609,7 @@
 }
 
 .toast__box .button {
+  pointer-events: auto;
   background: var(--case-raised);
   color: var(--on-case);
 }
