@@ -208,7 +208,7 @@ const de: Messages = {
     installed: "Installiert",
     keys: "Tastenkürzel zum Zeichnen",
     show: "Anzeigen",
-    source: "Quellcode und Feedback",
+    source: "Quellcode",
     licenses: "Lizenzen",
     version: (version) => `Version ${version}`,
   },

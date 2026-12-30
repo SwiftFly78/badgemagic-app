@@ -204,7 +204,7 @@ const en = {
     installed: "Installed",
     keys: "Keyboard shortcuts for drawing",
     show: "Show",
-    source: "Source code and feedback",
+    source: "Source code",
     licenses: "Licenses",
     version: (version: string) => `Version ${version}`,
   },

@@ -203,7 +203,7 @@ const hi: Messages = {
     installed: "इंस्टॉल है",
     keys: "ड्रॉइंग के कीबोर्ड शॉर्टकट",
     show: "दिखाएं",
-    source: "सोर्स कोड और सुझाव",
+    source: "सोर्स कोड",
     licenses: "लाइसेंस",
     version: (version) => `वर्शन ${version}`,
   },

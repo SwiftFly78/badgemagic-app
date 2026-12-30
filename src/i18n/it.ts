@@ -206,7 +206,7 @@ const it: Messages = {
     installed: "Installata",
     keys: "Scorciatoie da tastiera per disegnare",
     show: "Mostra",
-    source: "Codice sorgente e feedback",
+    source: "Codice sorgente",
     licenses: "Licenze",
     version: (version) => `Versione ${version}`,
   },

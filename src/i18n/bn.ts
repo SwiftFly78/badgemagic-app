@@ -203,7 +203,7 @@ const bn: Messages = {
     installed: "ইনস্টল করা আছে",
     keys: "আঁকার কিবোর্ড শর্টকাট",
     show: "দেখান",
-    source: "সোর্স কোড ও মতামত",
+    source: "সোর্স কোড",
     licenses: "লাইসেন্স",
     version: (version) => `ভার্সন ${version}`,
   },

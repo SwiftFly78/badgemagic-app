@@ -215,7 +215,7 @@ const ru: Messages = {
     installed: "Установлено",
     keys: "Горячие клавиши для рисования",
     show: "Показать",
-    source: "Исходный код и отзывы",
+    source: "Исходный код",
     licenses: "Лицензии",
     version: (version) => `Версия ${version}`,
   },
