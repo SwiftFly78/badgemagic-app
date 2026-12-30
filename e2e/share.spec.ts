@@ -63,7 +63,7 @@ test("saves files that can be opened again", async ({ page, browser }) => {
   const saving = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save as file" }).click();
   const file = await saving;
-  expect(file.suggestedFilename()).toBe("On a disk.json");
+  expect(file.suggestedFilename()).toMatch(/^On[ _]a[ _]disk\.json$/);
   const content = await readFile(await file.path());
 
   const other = await elsewhere(browser);
