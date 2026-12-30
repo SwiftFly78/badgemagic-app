@@ -35,12 +35,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - engine: chromium
-            projects: --project=desktop --project=phone
-          - engine: firefox
-            projects: --project=firefox
-          - engine: webkit
-            projects: --project=webkit --project=iphone
+          - { project: desktop, engine: chromium }
+          - { project: phone, engine: chromium }
+          - { project: firefox, engine: firefox }
+          - { project: webkit, engine: webkit }
+          - { project: iphone, engine: webkit }
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -50,13 +49,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
-      - run: pnpm e2e ${{ matrix.projects }}
+      - run: pnpm e2e --project=${{ matrix.project }}
         env:
           BROWSERS: all
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: report-${{ matrix.engine }}
+          name: report-${{ matrix.project }}
           path: playwright-report
           retention-days: 7
 
