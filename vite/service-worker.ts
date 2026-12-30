@@ -26,25 +26,28 @@ export function serviceWorker(): Plugin {
     configResolved: (config) => {
       publicDir = config.publicDir;
     },
-    generateBundle(_, bundle) {
-      const worker = bundle["sw.js"];
-      if (worker?.type !== "chunk") return;
-      const built = Object.keys(bundle);
-      const fixed = readdirSync(publicDir, { recursive: true, withFileTypes: true })
-        .filter((entry) => entry.isFile())
-        .map((entry) => `${entry.parentPath}/${entry.name}`.slice(publicDir.length + 1));
-      const files = [...built, ...fixed].filter((name) => !SKIPPED.test(name)).sort();
-      const hash = createHash("sha256").update(worker.code);
-      for (const name of built)
-        if (name.endsWith(".html")) {
-          const page = bundle[name];
-          if (page?.type === "asset") hash.update(page.source);
-        }
-      for (const name of files) hash.update(name);
-      for (const name of fixed) hash.update(readFileSync(`${publicDir}/${name}`));
-      worker.code = worker.code
-        .replace("__FILES__", JSON.stringify(["./", ...files]))
-        .replace("__VERSION__", JSON.stringify(hash.digest("hex").slice(0, 12)));
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const worker = bundle["sw.js"];
+        if (worker?.type !== "chunk") return;
+        const built = Object.keys(bundle);
+        const fixed = readdirSync(publicDir, { recursive: true, withFileTypes: true })
+          .filter((entry) => entry.isFile())
+          .map((entry) => `${entry.parentPath}/${entry.name}`.slice(publicDir.length + 1));
+        const files = [...built, ...fixed].filter((name) => !SKIPPED.test(name)).sort();
+        const hash = createHash("sha256").update(worker.code);
+        for (const name of built)
+          if (/\.(html|txt)$/.test(name)) {
+            const file = bundle[name];
+            if (file?.type === "asset") hash.update(file.source);
+          }
+        for (const name of files) hash.update(name);
+        for (const name of fixed) hash.update(readFileSync(`${publicDir}/${name}`));
+        worker.code = worker.code
+          .replace("__FILES__", JSON.stringify(["./", ...files]))
+          .replace("__VERSION__", JSON.stringify(hash.digest("hex").slice(0, 12)));
+      },
     },
   };
 }

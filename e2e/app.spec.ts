@@ -18,6 +18,17 @@ test("works without a network", async ({ page, context }) => {
   await expect(page.locator("html")).toHaveAttribute("lang", "hi");
 });
 
+test("shows its licenses without a network", async ({ page, context }) => {
+  await page.goto("/");
+  await waitForWorker(page);
+  await context.setOffline(true);
+  await page.reload();
+  await page.goto("/#/settings");
+  await page.getByRole("link", { name: "Licenses" }).click();
+  for (const text of ["GNU AFFERO GENERAL PUBLIC LICENSE", "Apache License", "react-dom"])
+    await expect(page.locator("body")).toContainText(text);
+});
+
 test("takes texts from other apps", async ({ page }) => {
   await page.goto("/");
   await waitForWorker(page);

@@ -58,8 +58,10 @@ worker.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const find = async () => {
     const cache = await caches.open(CACHE);
-    const wanted = request.mode === "navigate" ? "./" : request;
-    return (await cache.match(wanted, { ignoreSearch: true, ignoreVary: true })) ?? fetch(request);
+    const look = (wanted: Request | string) =>
+      cache.match(wanted, { ignoreSearch: true, ignoreVary: true });
+    const page = request.mode === "navigate" ? look("./") : undefined;
+    return (await look(request)) ?? (await page) ?? fetch(request);
   };
   event.respondWith(find());
 });

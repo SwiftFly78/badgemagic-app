@@ -1,4 +1,4 @@
-import { test as base, expect, type Page } from "@playwright/test";
+import { test as base, type ConsoleMessage, expect, type Page } from "@playwright/test";
 import { fromColumns, ROWS, toRows } from "~/core/bitmap";
 import type { Mode, Speed } from "~/core/message";
 import { type FakeOptions, type FakeState, installFakeBadge } from "~/device/fake";
@@ -14,8 +14,9 @@ function removeDevices(): void {
     delete (Navigator.prototype as unknown as Record<string, unknown>)[name];
 }
 
-/** WebKit complains about viewport settings it does not know. */
-const HARMLESS = /interactive-widget/;
+/** WebKit does not know all viewport settings, and browsers look for an icon next to plain text. */
+const isHarmless = (message: ConsoleMessage) =>
+  message.text().includes("interactive-widget") || message.location().url.endsWith("/favicon.ico");
 
 export const test = base.extend<Options>({
   fake: [null, { option: true }],
@@ -23,8 +24,7 @@ export const test = base.extend<Options>({
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {
-      if (message.type() === "error" && !HARMLESS.test(message.text()))
-        problems.push(message.text());
+      if (message.type() === "error" && !isHarmless(message)) problems.push(message.text());
     });
     if (fake) await page.addInitScript(installFakeBadge, fake);
     else await page.addInitScript(removeDevices);
