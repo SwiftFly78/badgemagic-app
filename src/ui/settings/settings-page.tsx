@@ -27,7 +27,7 @@ import { Page } from "../shell";
 import "../device/device.css";
 import "./settings.css";
 
-const SOURCE = import.meta.env.VITE_REPOSITORY ?? "https://github.com/fossasia/badgemagic-app";
+const SOURCE = import.meta.env.VITE_REPOSITORY ?? "https://github.com/SwiftFly78/badgemagic-app";
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
