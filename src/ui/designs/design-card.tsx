@@ -33,11 +33,8 @@ export function Tile({ title, messages, details, href, onOpen, children }: TileP
         <span>{title}</span>
         {details && (
           <small>
-            {details.map((detail, i) => (
-              <span key={detail}>
-                {detail}
-                {i < details.length - 1 && " ·"}{" "}
-              </span>
+            {details.map((detail) => (
+              <span key={detail}>{detail}</span>
             ))}
           </small>
         )}

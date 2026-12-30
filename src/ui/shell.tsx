@@ -2,18 +2,19 @@ import { IdCard, type LucideIcon, Settings, Shapes, SmartphoneNfc } from "lucide
 import type { ReactNode } from "react";
 import { fromRows } from "~/core/bitmap";
 import { useText } from "~/i18n";
+import { useLedColor } from "./parts/led-display";
 import { Pixels } from "./parts/pixels";
 import { pathOf, type Route } from "./route";
 import "./shell.css";
 
-const LOGO = fromRows([
-  "####...####",
-  "#...#.#....",
-  "#...#.#....",
-  "####..#.###",
-  "#...#.#...#",
-  "#...#.#...#",
-  "####...###.",
+const HEART = fromRows([
+  ".##.##.",
+  "#######",
+  "#######",
+  "#######",
+  ".#####.",
+  "..###..",
+  "...#...",
 ]);
 
 function NavLink({
@@ -40,12 +41,13 @@ function NavLink({
 /** The frame with the navigation. Editors fill the whole window instead. */
 export function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const t = useText();
+  const color = useLedColor();
   const { page } = route;
   return (
     <div className="shell" data-page={page}>
       <nav className="nav" aria-label={t.nav.label}>
-        <span className="nav__logo">
-          <Pixels picture={LOGO} size="0.25rem" />
+        <span className="nav__logo" style={{ color }}>
+          <Pixels picture={HEART} />
         </span>
         <NavLink page="designs" icon={IdCard} label={t.nav.designs} active={page === "designs"} />
         <NavLink
