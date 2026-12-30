@@ -205,8 +205,8 @@
 }
 
 .choice label:has(:checked) {
-  background: light-dark(oklch(1 0 0), oklch(0.4 0.05 268));
-  color: var(--accent);
+  background: var(--chosen);
+  color: var(--accent-strong);
   box-shadow: 0 0.0625rem 0.1875rem oklch(0.2 0.04 266 / 0.22);
 }
 

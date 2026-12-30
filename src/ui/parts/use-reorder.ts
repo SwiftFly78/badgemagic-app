@@ -1,16 +1,29 @@
-import { type PointerEvent, useRef, useState } from "react";
+import { type PointerEvent, type RefObject, useEffect, useRef, useState } from "react";
 
 const START_PX = 6;
 const HOLD_MS = 280;
 
 /**
- * Lets the user drag the children of a row to another place. The children need `data-index`.
+ * Lets the user drag the children of a list to another place. The children need `data-index`.
  * Fingers have to hold a moment first, so the row can still be scrolled.
  */
-export function useReorder(onMove: (from: number, to: number) => void) {
+export function useReorder(
+  list: RefObject<HTMLElement | null>,
+  onMove: (from: number, to: number) => void,
+) {
   const [dragged, setDragged] = useState<number | null>(null);
   const drag = useRef<{ index: number; x: number; y: number; active: boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => {
+    const element = list.current!;
+    // React listens passively, that could not keep the browser from scrolling.
+    const hold = (event: TouchEvent) => {
+      if (drag.current?.active && event.cancelable) event.preventDefault();
+    };
+    element.addEventListener("touchmove", hold, { passive: false });
+    return () => element.removeEventListener("touchmove", hold);
+  }, [list]);
 
   const start = () => {
     if (!drag.current) return;
@@ -61,8 +74,8 @@ export function useReorder(onMove: (from: number, to: number) => void) {
       },
       onPointerUp: stop,
       onPointerCancel: stop,
-      onTouchMove(event: React.TouchEvent) {
-        if (drag.current?.active && event.cancelable) event.preventDefault();
+      onContextMenu(event: React.MouseEvent) {
+        if (drag.current?.active) event.preventDefault();
       },
       onClickCapture(event: React.MouseEvent) {
         if (dragged !== null) event.stopPropagation();

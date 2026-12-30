@@ -10,7 +10,7 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: ci,
   retries: ci ? 1 : 0,
-  workers: ci ? 2 : 4,
+  workers: ci ? 2 : 8,
   timeout: 20_000,
   expect: { timeout: 5000 },
   reporter: ci ? [["github"], ["html", { open: "never" }]] : "line",

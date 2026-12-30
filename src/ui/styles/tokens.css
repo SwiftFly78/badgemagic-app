@@ -12,6 +12,7 @@
   --raised: light-dark(oklch(1 0 0), oklch(0.235 0.026 268));
   --tint: light-dark(oklch(0.942 0.014 264), oklch(0.28 0.03 268));
   --tint-strong: light-dark(oklch(0.905 0.022 264), oklch(0.33 0.036 268));
+  --chosen: light-dark(oklch(1 0 0), oklch(0.4 0.05 268));
   --line: light-dark(oklch(0.87 0.02 264), oklch(0.36 0.035 268));
   --line-strong: light-dark(oklch(0.62 0.04 264), oklch(0.58 0.04 268));
 

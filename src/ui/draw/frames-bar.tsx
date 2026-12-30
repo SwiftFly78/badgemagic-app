@@ -46,7 +46,7 @@ export function FramesBar(props: Props) {
   const { frames, at } = sketch;
   const list = useRef<HTMLUListElement>(null);
   const full = frames.length >= MAX_FRAMES;
-  const { dragged, handlers } = useReorder((from, to) =>
+  const { dragged, handlers } = useReorder(list, (from, to) =>
     onCommit(moveFrame(showFrame(sketch, from), to)),
   );
 

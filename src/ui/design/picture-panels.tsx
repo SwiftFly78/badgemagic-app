@@ -159,7 +159,7 @@ export function AnimationPanel({ badgeId, message, content, onChange }: Props<Fr
         </Button>
         {!empty && <span className="hint">{t.animation.frames(frames.length)}</span>}
       </div>
-      <h3>{t.animation.presets}</h3>
+      <h2 className="subhead">{t.animation.presets}</h2>
       <div className="presets">
         {presets.map((preset) => (
           <PresetTile

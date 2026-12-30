@@ -9,11 +9,13 @@ interface Props {
   large?: boolean;
   /** Set while closing would lose or break something. */
   locked?: boolean;
+  /** Without anything to click, the keyboard needs the text itself to scroll. */
+  textOnly?: boolean;
   children: ReactNode;
 }
 
 /** Rendered only while it is open. On phones it comes from below. */
-export function Dialog({ title, onClose, large, locked, children }: Props) {
+export function Dialog({ title, onClose, large, locked, textOnly, children }: Props) {
   const t = useText();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -47,7 +49,9 @@ export function Dialog({ title, onClose, large, locked, children }: Props) {
           <h2 id={id}>{title}</h2>
           {!locked && <IconButton icon={X} label={t.close} onClick={onClose} />}
         </header>
-        <div className="dialog__body">{children}</div>
+        <div className="dialog__body" tabIndex={textOnly ? 0 : undefined}>
+          {children}
+        </div>
       </div>
     </dialog>
   );

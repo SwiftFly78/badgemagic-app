@@ -65,7 +65,7 @@ export function MessageStrip({ badge, selected, playing, onSelect }: Props) {
   const list = useRef<HTMLUListElement>(null);
   const message = messages[selected]!;
   const full = messages.length >= MAX_MESSAGES;
-  const { dragged, handlers } = useReorder((from, to) => moveMessage(id, from, to));
+  const { dragged, handlers } = useReorder(list, (from, to) => moveMessage(id, from, to));
 
   useEffect(() => {
     list.current

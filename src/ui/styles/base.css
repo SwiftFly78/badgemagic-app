@@ -70,7 +70,8 @@ h2 {
   font-size: 1.25rem;
 }
 
-h3 {
+h3,
+.subhead {
   font-size: 1.0625rem;
 }
 

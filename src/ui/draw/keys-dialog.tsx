@@ -26,7 +26,7 @@ export function KeysDialog({ animated, onClose }: { animated: boolean; onClose: 
     ...(animated ? [[",  .", t.draw.switchFrame]] : []),
   ];
   return (
-    <Dialog title={t.draw.keys} onClose={onClose}>
+    <Dialog title={t.draw.keys} onClose={onClose} textOnly>
       <dl className="keys">
         {rows.map(([key, text]) => (
           <div key={key}>

@@ -332,7 +332,7 @@ export function Studio(props: Props) {
   const before = animated && ghost && !playing ? sketch.frames[sketch.at - 1] : undefined;
 
   return (
-    <div className="studio" data-animated={animated || undefined}>
+    <main className="studio" data-animated={animated || undefined}>
       <header className="studio__head on-band">
         <IconButton icon={ArrowLeft} label={t.back} onClick={onClose} />
         <div className="studio__title">
@@ -510,7 +510,7 @@ export function Studio(props: Props) {
           }}
         />
       )}
-    </div>
+    </main>
   );
 }
 
