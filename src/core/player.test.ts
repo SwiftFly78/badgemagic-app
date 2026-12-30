@@ -55,6 +55,12 @@ describe("player", () => {
     }
   });
 
+  it("shows the fullest frame of an animation as a still", () => {
+    const frames = [lines(44, 1), lines(44, 2, 3, 4), lines(44, 5)];
+    const encoded = encode({ kind: "frames", frames }, "animation");
+    expect(lit(drawStep(encoded, posterStep(encoded)))).toEqual([2, 3, 4]);
+  });
+
   it("moves in, stays and moves out", () => {
     const page = encode({ kind: "drawing", picture: lines(44, 3) }, "up");
     const rows = [0, 1, 11, 21, 22, 23, 32].map((step) =>

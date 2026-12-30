@@ -1,3 +1,4 @@
+import { presetOf } from "~/core/animations";
 import { type Encoded, encodeMessage, MAX_BYTES, OPEN, sizeOf } from "~/core/encode";
 import { type Badge, isBlankMessage, type Message } from "~/core/message";
 import { INLAY, layoutText } from "~/core/text";
@@ -32,7 +33,7 @@ export function missingOf({ content }: Message): string[] {
 /** The given name, or one made from the content. */
 export function titleOf(badge: Pick<Badge, "name" | "messages">): string {
   if (badge.name) return badge.name;
-  const t = getText().designs;
+  const { designs: t, animation } = getText();
   const words = badge.messages
     .map(({ content }) => (content.kind === "text" ? content.text : ""))
     .join(" ")
@@ -42,5 +43,7 @@ export function titleOf(badge: Pick<Badge, "name" | "messages">): string {
   if (words) return words.length > 60 ? `${words.slice(0, 58).trimEnd()} …` : words;
   const filled = badge.messages.find((message) => !isBlankMessage(message));
   if (!filled) return t.empty;
-  return filled.content.kind === "frames" ? t.animation : t.drawing;
+  if (filled.content.kind !== "frames") return t.drawing;
+  const preset = presetOf(filled.content.frames);
+  return (preset && animation.names[preset.id]) ?? t.animation;
 }

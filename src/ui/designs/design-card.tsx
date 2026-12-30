@@ -13,14 +13,15 @@ import { pathOf } from "../route";
 interface TileProps {
   title: string;
   messages: readonly Encoded[];
-  detail?: string;
+  /** Each part stays on one line. */
+  details?: readonly string[];
   href?: string;
   onOpen?: () => void;
   children?: ReactNode;
 }
 
 /** A small badge that comes alive under the pointer. */
-export function Tile({ title, messages, detail, href, onOpen, children }: TileProps) {
+export function Tile({ title, messages, details, href, onOpen, children }: TileProps) {
   const t = useText();
   const [active, setActive] = useState(false);
   const content = (
@@ -30,7 +31,16 @@ export function Tile({ title, messages, detail, href, onOpen, children }: TilePr
       </span>
       <span className="design__name">
         <span>{title}</span>
-        {detail && <small>{detail}</small>}
+        {details && (
+          <small>
+            {details.map((detail, i) => (
+              <span key={detail}>
+                {detail}
+                {i < details.length - 1 && " ·"}{" "}
+              </span>
+            ))}
+          </small>
+        )}
       </span>
     </>
   );
@@ -73,7 +83,7 @@ export function DesignCard({ badge, onSend, onShare }: Props) {
     <Tile
       title={title}
       messages={messages}
-      detail={count > 1 ? `${t.designs.messages(count)}, ${time}` : time}
+      details={count > 1 ? [t.designs.messages(count), time] : [time]}
       href={pathOf({ page: "design", id: badge.id })}
     >
       <Menu

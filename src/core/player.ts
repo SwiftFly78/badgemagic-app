@@ -228,7 +228,19 @@ export function posterStep(message: Encoded): number {
       return HALF + 1;
     case "laser":
       return COLS;
+    case "animation":
+      return fullestPage(message) * STEPS_PER_PAGE.animation;
     default:
       return 0;
   }
+}
+
+function fullestPage({ columns }: Encoded): number {
+  const lights: number[] = [];
+  columns.forEach((column, x) => {
+    const page = Math.floor(x / COLS);
+    for (let rest = column; rest; rest &= rest - 1) lights[page] = (lights[page] ?? 0) + 1;
+  });
+  const most = Math.max(0, ...lights.filter(Boolean));
+  return Math.max(0, lights.indexOf(most));
 }

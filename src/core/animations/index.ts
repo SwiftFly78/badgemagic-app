@@ -1,4 +1,4 @@
-import { type Bitmap, fromHex } from "../bitmap";
+import { type Bitmap, fromHex, sameBitmap } from "../bitmap";
 import type { Speed } from "../message";
 import drawn from "./drawn";
 import recorded from "./recorded";
@@ -22,4 +22,19 @@ export function animationPresets(): readonly Preset[] {
     })),
   ].map((preset) => ({ ...preset, speed: SLOWER[preset.id] ?? 8 }));
   return presets;
+}
+
+const known = new WeakMap<readonly Bitmap[], Preset | null>();
+
+/** The preset with exactly these frames, also after they were stored and loaded. */
+export function presetOf(frames: readonly Bitmap[]): Preset | null {
+  let found = known.get(frames);
+  if (found === undefined) {
+    const isSame = (preset: Preset) =>
+      preset.frames.length === frames.length &&
+      preset.frames.every((frame, i) => sameBitmap(frame, frames[i]!));
+    found = animationPresets().find(isSame) ?? null;
+    known.set(frames, found);
+  }
+  return found;
 }

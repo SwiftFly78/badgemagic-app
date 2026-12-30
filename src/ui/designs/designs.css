@@ -8,6 +8,7 @@
   position: relative;
   display: grid;
   grid-template: "case case" "name menu" / minmax(0, 1fr) auto;
+  align-content: start;
   align-items: start;
   gap: 0.25rem;
 }
@@ -60,6 +61,11 @@
   color: var(--ink-soft);
   font-size: 0.8125rem;
   font-weight: 400;
+}
+
+.design__name small > span {
+  display: inline-block;
+  margin-right: 0.25em;
 }
 
 .design__menu {

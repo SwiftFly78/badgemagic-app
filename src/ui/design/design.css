@@ -33,6 +33,7 @@
 
 .stage {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
   margin-top: 0.5rem;
 }
@@ -251,6 +252,12 @@
   .fonts label {
     padding-inline: 0.125rem;
     font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .fonts label {
+    font-size: 0.6875rem;
   }
 }
 

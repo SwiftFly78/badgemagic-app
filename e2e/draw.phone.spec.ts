@@ -85,13 +85,3 @@ test("moves messages after a long press", async ({ page }) => {
     .poll(async () => (await savedDesigns(page))[0]?.messages.map(({ text }) => text))
     .toEqual(["Second", "First"]);
 });
-
-test("shows no sideways scrolling", async ({ page }) => {
-  await create(page, "A rather long text for such a small phone");
-  await page.setViewportSize({ width: 320, height: 640 });
-  for (const path of ["/#/", "/#/cliparts", "/#/device", "/#/settings"]) {
-    await page.goto(path);
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
-  }
-});

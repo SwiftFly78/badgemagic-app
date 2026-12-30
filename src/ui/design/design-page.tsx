@@ -3,6 +3,7 @@ import {
   Copy,
   EllipsisVertical,
   Film,
+  ListVideo,
   type LucideIcon,
   Pause,
   Pencil,
@@ -257,8 +258,14 @@ function Designer({ badge }: { badge: Badge }) {
                 onClick={() => setPlaying(!playing)}
               />
               {several && (
-                <Button aria-pressed={all} onClick={() => setAll(!all)}>
-                  {t.preview.all}
+                <Button
+                  icon={ListVideo}
+                  className="button--shrinks"
+                  title={t.preview.all}
+                  aria-pressed={all}
+                  onClick={() => setAll(!all)}
+                >
+                  <span>{t.preview.all}</span>
                 </Button>
               )}
               {load > 0.5 && load <= 1 && (

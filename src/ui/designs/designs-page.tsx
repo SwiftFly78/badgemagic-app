@@ -137,8 +137,13 @@ export function DesignsPage() {
       title={first ? t.welcome.title : t.designs.title}
       actions={
         <>
-          <Button icon={FolderInput} onClick={() => setImporting(true)}>
-            {t.designs.import}
+          <Button
+            icon={FolderInput}
+            className={first ? "" : "button--shrinks"}
+            title={t.designs.import}
+            onClick={() => setImporting(true)}
+          >
+            <span>{t.designs.import}</span>
           </Button>
           {!first && (
             <Button look="primary" icon={Plus} onClick={() => openNew()}>

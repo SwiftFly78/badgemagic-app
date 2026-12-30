@@ -327,6 +327,13 @@
   }
 }
 
+@media (max-width: 22rem) {
+  .tool {
+    font-size: 0.625rem;
+    letter-spacing: -0.015em;
+  }
+}
+
 @media (min-width: 44rem) {
   .frames .frames__extra {
     display: inline-flex;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { COLS, isEmpty, ROWS, sameBitmap, widthOf } from "../bitmap";
 import { encodeMessages, OPEN, ORIGINAL, sizeOf } from "../encode";
 import { message } from "../testing";
-import { animationPresets } from ".";
+import { animationPresets, presetOf } from ".";
 
 describe("animations", () => {
   it("are pages that change", () => {
@@ -17,6 +17,12 @@ describe("animations", () => {
       const still = frames.filter((frame, i) => i && sameBitmap(frame, frames[i - 1]!));
       expect(still.length, id).toBeLessThan(frames.length / 2);
     }
+  });
+
+  it("are recognized after they were stored", () => {
+    const [first, second] = animationPresets();
+    expect(presetOf(structuredClone(second!.frames))).toBe(second);
+    expect(presetOf(first!.frames.slice(1))).toBeNull();
   });
 
   it("leave room for other messages", () => {

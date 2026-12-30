@@ -1,6 +1,6 @@
 import { Film, Image, Pencil, Shapes } from "lucide-react";
 import { useMemo, useState } from "react";
-import { animationPresets, type Preset } from "~/core/animations";
+import { animationPresets, type Preset, presetOf } from "~/core/animations";
 import { type Bitmap, blank, isEmpty } from "~/core/bitmap";
 import type { DrawingContent, FramesContent, Message } from "~/core/message";
 import { speedFor } from "~/core/player";
@@ -138,7 +138,7 @@ export function AnimationPanel({ badgeId, message, content, onChange }: Props<Fr
   const t = useText();
   const { frames } = content;
   const presets = animationPresets();
-  const current = presets.find((preset) => preset.frames === frames);
+  const current = presetOf(frames);
   const empty = frames.every(isEmpty);
   const draw = () => go({ page: "draw", id: badgeId, messageId: message.id });
   const image = useImage("only", (pictures, duration) =>
