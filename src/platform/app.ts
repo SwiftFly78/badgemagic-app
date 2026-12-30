@@ -46,19 +46,23 @@ export function watchInstall(): void {
 export async function startWorker(): Promise<void> {
   const { serviceWorker } = navigator;
   if (!serviceWorker || !import.meta.env.PROD) return;
-  const isUpdate = !!serviceWorker.controller;
-  let restarting = false;
+  /** The first worker takes over a page that is new enough. */
+  let outdated = !!serviceWorker.controller;
   serviceWorker.addEventListener("controllerchange", () => {
-    if (!isUpdate || restarting) return;
-    restarting = true;
-    location.reload();
+    if (outdated) location.reload();
+    outdated = true;
   });
 
   const registration = await serviceWorker.register("./sw.js").catch(() => undefined);
   if (!registration) return;
   const offer = (worker: ServiceWorker | null) => {
-    if (worker && serviceWorker.controller)
-      setState({ update: () => worker.postMessage("use-now") });
+    const { active } = registration;
+    if (!worker || !active || active === worker) return;
+    const update = () => {
+      outdated = true;
+      worker.postMessage("use-now");
+    };
+    setState({ update });
   };
   offer(registration.waiting);
   registration.addEventListener("updatefound", () => {

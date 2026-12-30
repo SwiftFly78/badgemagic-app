@@ -1,4 +1,4 @@
-import { FolderInput, MonitorDown, Plus, TriangleAlert } from "lucide-react";
+import { FolderInput, MonitorDown, Plus, RotateCw, TriangleAlert } from "lucide-react";
 import { type FormEvent, useDeferredValue, useMemo, useState } from "react";
 import type { Badge } from "~/core/message";
 import { useText } from "~/i18n";
@@ -90,6 +90,22 @@ function Ideas({ title }: { title: string }) {
   );
 }
 
+function UpdateHint() {
+  const t = useText().app;
+  const update = useApp((app) => app.update);
+  if (!update) return null;
+  return (
+    <Note icon={RotateCw}>
+      <p>{t.update}</p>
+      <div className="buttons">
+        <Button look="primary" onClick={update}>
+          {t.restart}
+        </Button>
+      </div>
+    </Note>
+  );
+}
+
 /** Offered once there is something to come back for. */
 function InstallHint() {
   const t = useText();
@@ -165,6 +181,7 @@ export function DesignsPage() {
           {t.designs.unsaved}
         </Note>
       )}
+      <UpdateHint />
       {!first && <InstallHint />}
       {badges.length >= SEARCH_FROM && (
         <input
