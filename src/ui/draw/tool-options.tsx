@@ -1,5 +1,7 @@
 import {
   BoxSelect,
+  CaretsToAxisDashedHorizontal,
+  CaretsToAxisDashedVertical,
   Check,
   Circle,
   ClipboardPaste,
@@ -7,8 +9,6 @@ import {
   Copy,
   CopyPlus,
   Diamond,
-  FlipHorizontal2,
-  FlipVertical2,
   FoldHorizontal,
   Heart,
   Layers2,
@@ -223,8 +223,8 @@ export function ToolOptions(props: Props) {
     );
 
   const edits: [string, LucideIcon, (picture: Bitmap) => Bitmap, string?, boolean?][] = [
-    [t.draw.mirror, FlipHorizontal2, mirror],
-    [t.draw.flip, FlipVertical2, flip, t.draw.flipHint],
+    [t.draw.mirror, CaretsToAxisDashedVertical, mirror],
+    [t.draw.flip, CaretsToAxisDashedHorizontal, flip, t.draw.flipHint],
     [t.draw.rotate, RotateCw, rotate, undefined, !selection || selection.box.width > 16],
     [t.draw.invert, Contrast, invert],
   ];
