@@ -19,5 +19,5 @@
     "types": ["vite/client", "node", "web-bluetooth", "w3c-web-hid", "w3c-web-usb"],
     "paths": { "~/*": ["./src/*"] }
   },
-  "include": ["src", "e2e", "build", "*.config.ts"]
+  "include": ["src", "e2e", "vite", "*.config.ts"]
 }

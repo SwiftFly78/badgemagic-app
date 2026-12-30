@@ -1,4 +1,4 @@
-/** Filled in by build/service-worker.ts. */
+/** Filled in by vite/service-worker.ts. */
 declare const __FILES__: string[];
 declare const __VERSION__: string;
 

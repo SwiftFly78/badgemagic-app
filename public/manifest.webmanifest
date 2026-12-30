@@ -25,6 +25,50 @@
       "purpose": "monochrome"
     }
   ],
+  "screenshots": [
+    {
+      "src": "screenshots/phone-designs.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "All designs"
+    },
+    {
+      "src": "screenshots/phone-design.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Write and choose a movement"
+    },
+    {
+      "src": "screenshots/phone-draw.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Draw light by light"
+    },
+    {
+      "src": "screenshots/laptop-design.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Write and choose a movement"
+    },
+    {
+      "src": "screenshots/laptop-draw.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Draw light by light"
+    },
+    {
+      "src": "screenshots/laptop-designs.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "All designs"
+    }
+  ],
   "shortcuts": [
     {
       "name": "New design",

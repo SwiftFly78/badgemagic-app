@@ -4,6 +4,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+/** The last commit with the Flutter app. */
+const OLD_APP = "85de42740ae4e23068c68fb60e650694cfae5dd8";
 const ROWS = 11;
 const root = new URL("../", import.meta.url).pathname;
 const out = join(root, "src/core/fonts/data");
@@ -82,7 +84,7 @@ function fromBdf(name, source, baseline) {
   if (stats.lost) console.log("  pixels outside of the 11 rows:", stats.lost);
 }
 
-const dart = execFileSync("git", ["show", "development:lib/others/data_to_bytearray_converter.dart"], { cwd: root, encoding: "utf8" });
+const dart = execFileSync("git", ["show", `${OLD_APP}:lib/others/data_to_bytearray_converter.dart`], { cwd: root, encoding: "utf8" });
 const bold = new Map();
 for (const [, quoted, hex] of dart.matchAll(/^\s*(?:'((?:\\.|[^'\\])+)'|"(?:[^"\\]|\\.)+")\s*:\s*['"]([0-9a-fA-F]{22})['"]/gm)) {
   const key = quoted ?? "'";

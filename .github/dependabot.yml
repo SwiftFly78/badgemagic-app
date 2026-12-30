@@ -1,26 +1,13 @@
 version: 2
-
-enable-beta-ecosystems: true
 updates:
-  - package-ecosystem: "pub"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "daily"
-  - package-ecosystem: "gradle"
-    directory: "/android/"
+      interval: monthly
+    groups:
+      packages:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: /
     schedule:
-      interval: "daily"
-  - package-ecosystem: "github-actions"
-    directories:
-      - "/.github/workflows"
-      - "/.github/actions/android"
-      - "/.github/actions/common"
-      - "/.github/actions/debian"
-      - "/.github/actions/ios"
-      - "/.github/actions/macos"
-      - "/.github/actions/screenshot-android"
-      - "/.github/actions/screenshot-ipad"
-      - "/.github/actions/screenshot-iphone"
-      - "/.github/actions/windows"
-    schedule:
-      interval: "daily"
+      interval: monthly

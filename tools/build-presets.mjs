@@ -3,13 +3,15 @@ import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 
+/** The last commit with the Flutter app. */
+const OLD_APP = "85de42740ae4e23068c68fb60e650694cfae5dd8";
 const root = new URL("../", import.meta.url).pathname;
 const { GifReader } = createRequire(import.meta.url)("omggif");
 const git = (...args) => execFileSync("git", args, { cwd: root, maxBuffer: 1 << 26 });
-const files = git("ls-tree", "--name-only", "development", "assets/gifs/").toString().trim().split("\n");
+const files = git("ls-tree", "--name-only", OLD_APP, "assets/gifs/").toString().trim().split("\n");
 const lines = [];
 for (const file of files) {
-  const reader = new GifReader(git("show", `development:${file}`));
+  const reader = new GifReader(git("show", `${OLD_APP}:${file}`));
   const { width, height } = reader;
   const left = Math.floor((width - 44) / 2);
   const frames = [];
