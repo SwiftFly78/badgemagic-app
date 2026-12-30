@@ -111,9 +111,15 @@ describe("conversion", () => {
     );
 
   it("keeps every pixel of enlarged pixel art", () => {
-    const [picture] = convert([toGray(big(["#..#", ".##.", "#..#"], 12), true)], options);
-    expect(toRows(picture!).slice(4, 7)).toEqual(["#..#", ".##.", "#..#"]);
-    expect(countPixels(picture!)).toBe(6);
+    const cross = ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"];
+    const [picture] = convert([toGray(big(cross, 12), true)], options);
+    expect(toRows(picture!).slice(3, 8)).toEqual(cross);
+    expect(countPixels(picture!)).toBe(9);
+  });
+
+  it("does not take big shapes for pixel art", () => {
+    const [picture] = convert([toGray(big(["....", ".##.", ".##.", "...."], 50), true)], options);
+    expect(toRows(picture!)).toEqual(Array(11).fill("#".repeat(11)));
   });
 
   it("uses the full height for bigger pictures", () => {
@@ -140,10 +146,8 @@ describe("conversion", () => {
   });
 
   it("makes all frames as big as the display", () => {
-    const frames = convert([toGray(big(["#."], 30), true), toGray(big([".#"], 30), true)], {
-      ...options,
-      framed: true,
-    });
+    const dot = (row: string) => toGray(big([".....", ".....", row, ".....", "....."], 30), true);
+    const frames = convert([dot("#...."), dot(".#...")], { ...options, framed: true });
     for (const frame of frames) expect([frame.columns.length, frame.height]).toEqual([44, 11]);
     expect(frames.map(countPixels)).toEqual([1, 1]);
   });

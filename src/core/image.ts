@@ -152,6 +152,8 @@ export interface Conversion {
 }
 
 const MAX_WIDTH = 1024;
+/** With fewer rows it is no pixel art but a picture with big shapes. */
+const MIN_ART_ROWS = 5;
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
 function isBlocky({ width, height, values }: Gray, size: number): boolean {
@@ -203,7 +205,8 @@ function cover(box: Box, position: number): Box {
 /** Turns pictures into lights. Small pixel art keeps its pixels, the rest is scaled. */
 export function convert(frames: readonly Gray[], options: Conversion): Bitmap[] {
   const { size, position, brightness, dither, framed } = options;
-  const sharp = frames.map(blockSize).reduce(gcd);
+  const enlarged = frames.map(blockSize).reduce(gcd);
+  const sharp = frames[0]!.height / enlarged < MIN_ART_ROWS ? 1 : enlarged;
   let small = frames.map((frame) => reduce(frame, sharp));
   const { width, height } = small[0]!;
   const exact = size === "fit" && height <= ROWS && (!framed || width <= COLS);

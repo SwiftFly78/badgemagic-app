@@ -70,7 +70,7 @@ import { TOOLS } from "./tools";
 import { type Area, clampView, firstView, reveal, type View, zoomAt } from "./view";
 import "./studio.css";
 
-const OPEN_LAYER = "dialog[open], [popover]:popover-open";
+const OPEN_LAYER = "dialog[open], .menu:popover-open";
 
 interface Props {
   title: string;
