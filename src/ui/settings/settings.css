@@ -1,6 +1,6 @@
 .lights {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, var(--tap)));
   gap: 0.25rem;
 }
 
@@ -8,8 +8,7 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--tap);
-  height: var(--tap);
+  aspect-ratio: 1;
   border-radius: 50%;
   background: var(--case);
   cursor: pointer;

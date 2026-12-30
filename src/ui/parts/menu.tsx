@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { keysOf } from "~/i18n";
 import { IconButton } from "./button";
 
 export interface MenuItem {
@@ -97,7 +98,7 @@ export function Menu({ icon, label, items, className }: Props) {
             >
               <Icon />
               <span>{text}</span>
-              {keys && <kbd>{keys}</kbd>}
+              {keys && <kbd>{keysOf(keys)}</kbd>}
             </button>
           </div>
         ))}

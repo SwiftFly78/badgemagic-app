@@ -1,5 +1,6 @@
 import { LoaderCircle, type LucideIcon } from "lucide-react";
 import type { ButtonHTMLAttributes, ComponentType, ReactNode, Ref } from "react";
+import { keysOf } from "~/i18n";
 
 type Native = ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> };
 
@@ -41,7 +42,12 @@ interface ToolButtonProps extends Native {
 export function ToolButton({ icon: Icon, label, hint, keys, ...rest }: ToolButtonProps) {
   const title = hint ?? label;
   return (
-    <button type="button" title={keys ? `${title} (${keys})` : title} {...rest} className="tool">
+    <button
+      type="button"
+      title={keys ? `${title} (${keysOf(keys)})` : title}
+      {...rest}
+      className="tool"
+    >
       <Icon />
       <span>{label}</span>
     </button>
@@ -60,7 +66,7 @@ export function IconButton({ icon: Icon, label, keys, className = "", ...rest }:
     <button
       type="button"
       aria-label={label}
-      title={keys ? `${label} (${keys})` : label}
+      title={keys ? `${label} (${keysOf(keys)})` : label}
       {...rest}
       className={`button button--icon ${className}`}
     >

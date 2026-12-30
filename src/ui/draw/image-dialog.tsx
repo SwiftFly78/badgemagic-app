@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { type Bitmap, COLS, isEmpty, widthOf } from "~/core/bitmap";
 import { type Conversion, convert, looksInverted, toGray } from "~/core/image";
 import { speedFor } from "~/core/player";
-import { useText } from "~/i18n";
+import { percent, useText } from "~/i18n";
 import { type Picture, readPicture } from "~/platform/pictures";
 import { newMessage } from "~/storage/library";
 import { Button } from "../parts/button";
@@ -148,7 +148,7 @@ export function ImageDialog({ file, frames, onDone, onClose }: Props) {
             value={position}
             min={0}
             max={100}
-            text={`${position} %`}
+            text={percent(position)}
             onChange={setPosition}
           />
         </div>

@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { Badge, Content, Message } from "~/core/message";
-import { useText } from "~/i18n";
+import { percent, useText } from "~/i18n";
 import {
   addBadge,
   changeBadge,
@@ -131,15 +131,33 @@ function Designer({ badge }: { badge: Badge }) {
   const change = (next: Partial<Message>, topic?: string) =>
     changeMessage(id, message.id, next, topic);
 
-  const changeKind = (kind: Content["kind"]) => {
+  const keepDraft = () => {
     const { content, mode } = message;
-    if (kind === content.kind) return;
     const kept = { ...drafts.get(message.id), [content.kind]: { content, mode } };
     drafts.set(message.id, kept);
+    return kept;
+  };
+
+  const drawText = (content: Content) => {
+    keepDraft();
+    changeBadge(id, (now) => ({
+      ...now,
+      name: titleOf(now),
+      messages: now.messages.map((entry) =>
+        entry.id === message.id ? { ...entry, content } : entry,
+      ),
+    }));
+    go({ page: "draw", id, messageId: message.id });
+  };
+
+  const changeKind = (kind: Content["kind"]) => {
+    if (kind === message.content.kind) return;
+    const kept = keepDraft();
     change(
       kept[kind] ?? {
         content: EMPTY[kind],
-        mode: kind === "frames" ? "animation" : mode === "animation" ? "left" : mode,
+        mode:
+          kind === "frames" ? "animation" : message.mode === "animation" ? "left" : message.mode,
       },
     );
   };
@@ -244,7 +262,9 @@ function Designer({ badge }: { badge: Badge }) {
                 </Button>
               )}
               {load > 0.5 && load <= 1 && (
-                <span className="small numbers">{t.preview.memory(Math.ceil(load * 100))}</span>
+                <span className="small numbers">
+                  {t.preview.memory(percent(Math.ceil(load * 100)))}
+                </span>
               )}
             </div>
             <MessageStrip
@@ -280,6 +300,7 @@ function Designer({ badge }: { badge: Badge }) {
                 message={message}
                 content={message.content}
                 onChange={change}
+                onDraw={drawText}
               />
             ) : message.content.kind === "drawing" ? (
               <DrawingPanel

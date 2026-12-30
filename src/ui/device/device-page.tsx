@@ -14,7 +14,7 @@ import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } 
 import { type BadgeLink, chooseBadge } from "~/device/bluetooth";
 import { connect, disconnect, lastBadge, setMirroring, useSession } from "~/device/session";
 import { getSupport } from "~/device/support";
-import { useText } from "~/i18n";
+import { percent, useText } from "~/i18n";
 import { Button } from "../parts/button";
 import { Choice, Note, Toggle } from "../parts/controls";
 import { LedDisplay } from "../parts/led-display";
@@ -93,7 +93,7 @@ function BadgeSettings({
             value={brightness}
             options={["0", "1", "2", "3"].map((value) => ({
               value,
-              label: `${25 * (Number(value) + 1)} %`,
+              label: percent(25 * (Number(value) + 1)),
             }))}
             onChange={async (value) => {
               setBrightness(value);
@@ -162,7 +162,7 @@ function Status({ link }: { link: BadgeLink }) {
       <p>{open ? t.device.open(version ?? "") : t.device.original}</p>
       {battery !== undefined && (
         <p className="status__battery">
-          <Battery /> {t.device.battery(battery)}
+          <Battery /> {t.device.battery(percent(battery))}
         </p>
       )}
       <div className="buttons">

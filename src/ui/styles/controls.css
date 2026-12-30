@@ -219,6 +219,16 @@
   opacity: 0.5;
 }
 
+@media (max-width: 24rem) {
+  .choice label {
+    padding-inline: 0.375rem;
+  }
+
+  .choice svg {
+    display: none;
+  }
+}
+
 .toggle {
   display: flex;
   align-items: center;

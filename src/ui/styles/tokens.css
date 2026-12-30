@@ -50,7 +50,7 @@
   --calm: 220ms;
 
   --gutter: 1rem;
-  --rail: 5.5rem;
+  --rail: 6.25rem;
   --tap: 2.75rem;
 
   --safe-top: env(safe-area-inset-top, 0px);

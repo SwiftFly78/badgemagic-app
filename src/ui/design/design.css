@@ -243,6 +243,17 @@
     color var(--quick);
 }
 
+@media (max-width: 24rem) {
+  .fonts {
+    gap: 0.375rem;
+  }
+
+  .fonts label {
+    padding-inline: 0.125rem;
+    font-size: 0.75rem;
+  }
+}
+
 .fonts input,
 .modes input {
   position: absolute;

@@ -3,7 +3,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { BRIGHTNESS, type Brightness } from "~/core/encode";
 import { writePackage } from "~/core/exchange";
 import { getSupport } from "~/device/support";
-import { LANGUAGE_NAMES, useText } from "~/i18n";
+import { LANGUAGE_NAMES, percent, useText } from "~/i18n";
 import { useApp } from "~/platform/app";
 import { BADGE_TYPES, fileName, pickFiles, saveFile } from "~/platform/files";
 import { useLibrary } from "~/storage/library";
@@ -73,7 +73,7 @@ function Protection() {
             if (!done) tell(t.notKept);
           }}
         >
-          {t.keep}
+          {t.protect}
         </Button>
       )}
     </Row>
@@ -177,7 +177,7 @@ export function SettingsPage() {
             <Choice
               label={t.brightness}
               value={`${brightness}`}
-              options={BRIGHTNESS.map((value) => ({ value: `${value}`, label: `${value} %` }))}
+              options={BRIGHTNESS.map((value) => ({ value: `${value}`, label: percent(value) }))}
               onChange={(value) => changeSettings({ brightness: Number(value) as Brightness })}
             />
           </Row>

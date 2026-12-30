@@ -4,8 +4,12 @@ import en, { type Messages } from "./en";
 
 export type { Messages } from "./en";
 
-const loaders: Partial<Record<Language, () => Promise<{ default: Messages }>>> = {
+export const loaders: Record<Exclude<Language, "en">, () => Promise<{ default: Messages }>> = {
   de: () => import("./de"),
+  it: () => import("./it"),
+  ru: () => import("./ru"),
+  hi: () => import("./hi"),
+  bn: () => import("./bn"),
 };
 
 export const LANGUAGE_NAMES: Record<Language, string> = {
@@ -31,6 +35,13 @@ function currentLanguage(): Language {
   return "en";
 }
 
+const APPLE = /Mac|iPhone|iPad/.test(globalThis.navigator?.userAgent ?? "");
+
+/** "Ctrl+Z" the way the keyboard of the user names it. */
+export function keysOf(keys: string): string {
+  return keys.replace("Ctrl+", APPLE ? "⌘" : `${getText().controlKey}+`);
+}
+
 let active: Language | undefined;
 
 export async function applyLanguage(): Promise<void> {
@@ -38,13 +49,23 @@ export async function applyLanguage(): Promise<void> {
   if (language === active) return;
   active = language;
   const messages =
-    (await loaders[language]?.().then(
-      (module) => module.default,
-      () => undefined,
-    )) ?? en;
+    language === "en"
+      ? en
+      : await loaders[language]().then(
+          (module) => module.default,
+          () => en,
+        );
   if (language !== active) return;
   document.documentElement.lang = messages === en ? "en" : language;
   useText.setState(messages, true);
+}
+
+/** The digits everything else in the app uses. */
+const locale = () => `${document.documentElement.lang}-u-nu-latn`;
+
+/** "25%", with a space where the language wants one. */
+export function percent(value: number): string {
+  return new Intl.NumberFormat(locale(), { style: "percent" }).format(value / 100);
 }
 
 const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -59,7 +80,7 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
 /** "2 hours ago" in the language of the app. */
 export function timeAgo(time: number, now = Date.now()): string {
   const seconds = Math.round((now - time) / 1000);
-  const format = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: "auto" });
+  const format = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
   for (const [unit, size] of UNITS)
     if (seconds >= size) return format.format(-Math.floor(seconds / size), unit);
   return getText().justNow;

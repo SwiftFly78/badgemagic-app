@@ -6,7 +6,7 @@ import { type Connector, downloadFirmware, inspectFirmware } from "~/device/firm
 import { chooseBootloader, flash } from "~/device/flasher";
 import { getSupport } from "~/device/support";
 import { awake } from "~/device/wait";
-import { useText } from "~/i18n";
+import { percent, useText } from "~/i18n";
 import { pickFiles } from "~/platform/files";
 import { Button } from "../parts/button";
 import { Choice, Note } from "../parts/controls";
@@ -117,19 +117,19 @@ export function UpdateDialog({ link, onClose }: Props) {
       </>
     );
   else if (stage.kind === "loading" || stage.kind === "writing") {
-    const percent = stage.kind === "writing" ? Math.round(stage.done * 100) : undefined;
+    const done = stage.kind === "writing" ? Math.round(stage.done * 100) : undefined;
     const label =
-      percent === undefined
+      done === undefined
         ? t.update.loading
-        : !link && percent >= 50
+        : !link && done >= 50
           ? t.update.checking
           : t.update.writing;
     content = (
       <div className="progress">
         <span>
-          {label} {percent !== undefined && <b className="numbers">{percent} %</b>}
+          {label} {done !== undefined && <b className="numbers">{percent(done)}</b>}
         </span>
-        <progress aria-label={label} value={percent} max={100} />
+        <progress aria-label={label} value={done} max={100} />
         <p className="hint">{link ? t.update.leaveAir : t.update.leave}</p>
       </div>
     );

@@ -8,7 +8,7 @@ import { connect, lastBadge } from "~/device/session";
 import { getSupport } from "~/device/support";
 import { chooseUsbBadge, hasOpenFirmware, knownUsbBadge, sendByUsb } from "~/device/usb";
 import { awake } from "~/device/wait";
-import { useText } from "~/i18n";
+import { percent, useText } from "~/i18n";
 import { type Connection, changeSettings, useSettings } from "~/storage/settings";
 import { NoConnection } from "../device/no-connection";
 import { PinForm } from "../device/pin-form";
@@ -153,14 +153,14 @@ export function SendDialog({ badge, onClose }: { badge: Badge; onClose: () => vo
       </>
     );
   else if (stage.kind === "sending") {
-    const percent = Math.round(stage.done * 100);
+    const done = Math.round(stage.done * 100);
     content = (
       <>
         <div className="progress">
           <span>
-            {t.send.sending} <b className="numbers">{percent} %</b>
+            {t.send.sending} <b className="numbers">{percent(done)}</b>
           </span>
-          <progress aria-label={t.send.sending} value={percent} max={100} />
+          <progress aria-label={t.send.sending} value={done} max={100} />
           <p className="hint">{t.send.stayClose}</p>
         </div>
         <div className="dialog__actions">

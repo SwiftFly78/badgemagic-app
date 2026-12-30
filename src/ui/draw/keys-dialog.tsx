@@ -1,4 +1,4 @@
-import { useText } from "~/i18n";
+import { keysOf, useText } from "~/i18n";
 import { Dialog } from "../parts/dialog";
 import { TOOLS } from "./tools";
 import "./keys-dialog.css";
@@ -30,7 +30,7 @@ export function KeysDialog({ animated, onClose }: { animated: boolean; onClose: 
       <dl className="keys">
         {rows.map(([key, text]) => (
           <div key={key}>
-            <dt>{key}</dt>
+            <dt>{keysOf(key!)}</dt>
             <dd>{text}</dd>
           </div>
         ))}

@@ -2,7 +2,13 @@ import { Grid3x3, SmilePlus, TriangleAlert } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { trimSides, widthOf } from "~/core/bitmap";
 import { FONTS, type FontId } from "~/core/fonts";
-import { isPaged, layoutMessage, type Message, type TextContent } from "~/core/message";
+import {
+  type Content,
+  isPaged,
+  layoutMessage,
+  type Message,
+  type TextContent,
+} from "~/core/message";
 import { layoutText } from "~/core/text";
 import { useText } from "~/i18n";
 import { extras } from "~/platform/draw-text";
@@ -18,6 +24,8 @@ interface Props {
   message: Message;
   content: TextContent;
   onChange: (change: Partial<Message>, topic?: string) => void;
+  /** Opens the editor with the text as a picture. */
+  onDraw: (content: Content) => void;
 }
 
 function FontChoice({ value, onChange }: { value: FontId; onChange: (font: FontId) => void }) {
@@ -48,7 +56,7 @@ function FontChoice({ value, onChange }: { value: FontId; onChange: (font: FontI
   );
 }
 
-export function TextPanel({ message, content, onChange }: Props) {
+export function TextPanel({ message, content, onChange, onDraw }: Props) {
   const t = useText();
   const field = useRef<RichTextHandle>(null);
   const [picking, setPicking] = useState(false);
@@ -60,12 +68,11 @@ export function TextPanel({ message, content, onChange }: Props) {
   const toDrawing = () => {
     const { pages } = layoutMessage({ ...message, invert: false }, extras);
     const single = pages.length === 1 ? pages[0]! : undefined;
-    onChange({
-      content:
-        single && (widthOf(single) || !isPaged(message.mode))
-          ? { kind: "drawing", picture: single }
-          : { kind: "frames", frames: pages },
-    });
+    onDraw(
+      single && (widthOf(single) || !isPaged(message.mode))
+        ? { kind: "drawing", picture: single }
+        : { kind: "frames", frames: pages },
+    );
   };
 
   return (

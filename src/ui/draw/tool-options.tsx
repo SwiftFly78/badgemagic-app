@@ -233,23 +233,38 @@ export function ToolOptions(props: Props) {
       <Group label={t.draw.clipboard}>
         <ToolButton
           icon={Scissors}
-          label={t.cut}
+          label={t.draw.actions.cut}
+          hint={t.cut}
           keys="Ctrl+X"
           disabled={!selection}
           onClick={clipboard.cut}
         />
-        <ToolButton icon={Copy} label={t.copy} keys="Ctrl+C" onClick={clipboard.copy} />
-        <ToolButton icon={ClipboardPaste} label={t.paste} keys="Ctrl+V" onClick={clipboard.paste} />
+        <ToolButton
+          icon={Copy}
+          label={t.draw.actions.copy}
+          hint={t.copy}
+          keys="Ctrl+C"
+          onClick={clipboard.copy}
+        />
+        <ToolButton
+          icon={ClipboardPaste}
+          label={t.draw.actions.paste}
+          hint={t.paste}
+          keys="Ctrl+V"
+          onClick={clipboard.paste}
+        />
         <ToolButton
           icon={CopyPlus}
-          label={t.duplicate}
+          label={t.draw.actions.duplicate}
+          hint={t.duplicate}
           keys="Ctrl+D"
           disabled={!selection}
           onClick={clipboard.duplicate}
         />
         <ToolButton
           icon={Trash2}
-          label={t.delete}
+          label={t.draw.actions.delete}
+          hint={t.delete}
           keys={t.draw.deleteKey}
           disabled={!selection}
           onClick={clipboard.remove}
