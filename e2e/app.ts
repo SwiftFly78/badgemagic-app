@@ -14,13 +14,17 @@ function removeDevices(): void {
     delete (Navigator.prototype as unknown as Record<string, unknown>)[name];
 }
 
+/** WebKit complains about viewport settings it does not know. */
+const HARMLESS = /interactive-widget/;
+
 export const test = base.extend<Options>({
   fake: [null, { option: true }],
   page: async ({ page, fake }, use) => {
     const problems: string[] = [];
     page.on("pageerror", (error) => problems.push(error.message));
     page.on("console", (message) => {
-      if (message.type() === "error") problems.push(message.text());
+      if (message.type() === "error" && !HARMLESS.test(message.text()))
+        problems.push(message.text());
     });
     if (fake) await page.addInitScript(installFakeBadge, fake);
     else await page.addInitScript(removeDevices);

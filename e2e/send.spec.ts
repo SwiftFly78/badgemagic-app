@@ -74,7 +74,8 @@ test.describe("with a PIN", () => {
   });
 });
 
-test("explains how to allow Bluetooth on Linux", async ({ page }) => {
+test("explains how to allow Bluetooth on Linux", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chromium has this setting");
   await page.addInitScript(() => {
     const userAgent = "Mozilla/5.0 (X11; Linux x86_64) Chrome/150.0.0.0 Safari/537.36";
     Object.defineProperty(navigator, "userAgent", { value: userAgent });

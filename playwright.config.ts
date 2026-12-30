@@ -1,9 +1,16 @@
 import { existsSync } from "node:fs";
-import { defineConfig } from "@playwright/test";
+import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4199;
 const browser = process.env.CHROMIUM_PATH ?? "/usr/bin/chromium";
 const ci = !!process.env.CI;
+/** Firefox and WebKit are optional: `pnpm exec playwright install firefox webkit`. */
+const everywhere = process.env.BROWSERS === "all";
+const other = {
+  viewport: { width: 1280, height: 800 },
+  permissions: [],
+  launchOptions: {},
+};
 
 export default defineConfig({
   testDir: "e2e",
@@ -37,5 +44,19 @@ export default defineConfig({
       testMatch: ["**/*.phone.spec.ts", "**/looks.spec.ts"],
       use: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
     },
+    ...(everywhere
+      ? [
+          ...(["firefox", "webkit"] as const).map((browserName) => ({
+            name: browserName,
+            testIgnore: "**/*.phone.spec.ts",
+            use: { ...other, browserName },
+          })),
+          {
+            name: "iphone",
+            testMatch: ["**/narrow.phone.spec.ts", "**/looks.spec.ts"],
+            use: { ...other, ...devices["iPhone 15"], browserName: "webkit" as const },
+          },
+        ]
+      : []),
   ],
 });

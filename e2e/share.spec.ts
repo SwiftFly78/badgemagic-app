@@ -25,10 +25,15 @@ const textsOf = async (page: Page) =>
   (await savedDesigns(page)).map(({ messages }) => messages.map(({ text }) => text));
 
 test("opens a link in another browser", async ({ page, browser }) => {
+  // Not every browser lets a test read the clipboard.
+  let link = "";
+  await page.exposeFunction("keepLink", (text: string) => {
+    link = text;
+  });
+  await page.addInitScript("navigator.clipboard.writeText = async (text) => keepLink(text)");
   await openShare(page, "For you ❤");
   await page.getByRole("button", { name: "Copy link" }).click();
   await expect(page.getByText("Link copied")).toBeVisible();
-  const link = await page.evaluate(() => navigator.clipboard.readText());
 
   const other = await elsewhere(browser);
   await other.goto(link);

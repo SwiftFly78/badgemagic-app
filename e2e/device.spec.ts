@@ -1,5 +1,8 @@
 import { badgeState, expect, test } from "./app";
 
+// WebKit would load the real firmware past the replaced one.
+test.use({ serviceWorkers: "block" });
+
 test.describe("the settings of the badge", () => {
   test.use({ fake: { firmware: "open", battery: 63, name: "Lena", version: "v0.2" } });
 
