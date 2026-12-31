@@ -40,6 +40,14 @@ You can design in every current browser. Sending depends on what the browser is 
 
 The app says what to do when something is missing, and shows the udev rule when it is needed.
 
+On Linux it can happen that the browser finds the badge but never finishes connecting, because the first answer of the
+badge arrives damaged and gets dropped. A script helps, it needs no root. Keep it running and connect the badge in the
+browser as usual, it takes about 15 seconds:
+
+```sh
+python3 tools/linux-bluetooth.py
+```
+
 It is made for badges with 44 × 11 lights that are sold as "LED name badge" with Bluetooth or USB.
 
 ## Your data
@@ -73,6 +81,7 @@ it also runs in Firefox and WebKit.
 | `src/i18n`     | texts in six languages                                                      |
 | `src/ui`       | pages, editor and design system                                             |
 | `e2e`          | browser tests                                                               |
+| `tools`        | a helper for Bluetooth on Linux                                             |
 
 ### Publish your own copy
 
