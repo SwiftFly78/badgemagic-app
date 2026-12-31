@@ -238,6 +238,9 @@ const en = {
   problems: {
     linuxRule:
       "Linux does not give access by itself. Run this once in a terminal, then plug the badge in again:",
+    linuxHelper:
+      "On Linux there can be another reason: the first answer of some badges gets lost, so connecting never ends. A small script solves that. Keep it running in a terminal and try again:",
+    linuxHelperLink: "Look at the script",
     unsupported: {
       title: "This badge cannot do that",
       help: "It needs the open firmware for this.",

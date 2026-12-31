@@ -87,6 +87,33 @@ test("explains how to allow Bluetooth on Linux", async ({ page, browserName }) =
   await expect(dialog.getByText("chrome://flags/#enable-web-bluetooth")).toBeVisible();
 });
 
+test.describe("with a badge that never answers", () => {
+  test.use({ fake: { sleepy: 1000 } });
+
+  for (const [system, name] of [
+    ["X11; Linux x86_64", "Linux"],
+    ["Windows NT 10.0; Win64; x64", "Windows"],
+  ] as const)
+    test(`${name === "Linux" ? "offers" : "does not offer"} the script on ${name}`, async ({
+      page,
+    }) => {
+      await page.addInitScript((value) => {
+        Object.defineProperty(navigator, "userAgent", { value });
+      }, `Mozilla/5.0 (${system}) Chrome/150.0.0.0 Safari/537.36`);
+      await page.clock.install();
+      await create(page, "Hello");
+      await page.getByRole("button", { name: send }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog.getByRole("button", { name: "Choose badge" }).click();
+      await expect(dialog.getByRole("status")).toBeVisible();
+      await page.clock.runFor(62_000);
+      await expect(dialog.getByText("The badge does not answer")).toBeVisible();
+      await expect(dialog.getByText("python3 linux-bluetooth.py")).toHaveCount(
+        name === "Linux" ? 1 : 0,
+      );
+    });
+});
+
 test.describe("on an iPhone", () => {
   test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1" });
 

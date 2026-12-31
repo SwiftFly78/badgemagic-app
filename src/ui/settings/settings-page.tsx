@@ -6,6 +6,7 @@ import { getSupport } from "~/device/support";
 import { LANGUAGE_NAMES, percent, useText } from "~/i18n";
 import { useApp } from "~/platform/app";
 import { BADGE_TYPES, fileName, pickFiles, saveFile } from "~/platform/files";
+import { SOURCE } from "~/platform/source";
 import { useLibrary } from "~/storage/library";
 import {
   changeSettings,
@@ -26,8 +27,6 @@ import { receiveFiles } from "../share/receive";
 import { Page } from "../shell";
 import "../device/device.css";
 import "./settings.css";
-
-const SOURCE = import.meta.env.VITE_REPOSITORY ?? "https://github.com/SwiftFly78/badgemagic-app";
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (

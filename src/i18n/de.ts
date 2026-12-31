@@ -242,6 +242,9 @@ const de: Messages = {
   problems: {
     linuxRule:
       "Linux erlaubt den Zugriff nicht von selbst. Führe das einmal in einem Terminal aus und stecke das Schild dann neu ein:",
+    linuxHelper:
+      "Unter Linux kann es noch einen Grund geben: Bei manchen Schildern geht die erste Antwort verloren, und das Verbinden endet nie. Ein kleines Skript löst das. Lass es in einem Terminal laufen und versuche es noch einmal:",
+    linuxHelperLink: "Skript ansehen",
     unsupported: {
       title: "Das kann dieses Schild nicht",
       help: "Dafür braucht es die offene Firmware.",

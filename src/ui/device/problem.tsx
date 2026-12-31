@@ -4,6 +4,7 @@ import { TooLargeError } from "~/core/encode";
 import { BadgeError, type Problem } from "~/device/errors";
 import { getSupport } from "~/device/support";
 import { useText } from "~/i18n";
+import { SOURCE } from "~/platform/source";
 import { Button } from "../parts/button";
 import { Note } from "../parts/controls";
 import { tell } from "../parts/toast";
@@ -32,6 +33,11 @@ ${USB_IDS.map(
 ).join("\n")}
 END
 sudo udevadm control --reload && sudo udevadm trigger`;
+
+const CHROME_OS = /CrOS/.test(navigator.userAgent);
+const LINUX_HELPER = "tools/linux-bluetooth.py";
+const GET_LINUX_HELPER = `curl -fLO ${SOURCE}/raw/HEAD/${LINUX_HELPER}
+python3 linux-bluetooth.py`;
 
 /** Text to paste somewhere else, like a command. */
 export function Snippet({ text }: { text: string }) {
@@ -64,11 +70,25 @@ export function LinuxRule() {
   );
 }
 
+/** Linux never finishes connecting when the first answer of the badge gets lost. */
+function LinuxHelper() {
+  const t = useText();
+  return (
+    <>
+      <p>{t.problems.linuxHelper}</p>
+      <Snippet text={GET_LINUX_HELPER} />
+      <p>
+        <a href={`${SOURCE}/blob/HEAD/${LINUX_HELPER}`}>{t.problems.linuxHelperLink}</a>
+      </p>
+    </>
+  );
+}
+
 /** Says what went wrong and what can be done. */
 export function ProblemNote({ trouble, children }: { trouble: Trouble; children?: ReactNode }) {
   const t = useText();
   const { title, help } = t.problems[trouble];
-  const needsRule = trouble === "no-access" && getSupport().system === "linux";
+  const linux = getSupport().system === "linux";
   return (
     <>
       <Note icon={CircleAlert} tone="danger">
@@ -76,7 +96,8 @@ export function ProblemNote({ trouble, children }: { trouble: Trouble; children?
         <p>{help}</p>
         {children}
       </Note>
-      {needsRule && <LinuxRule />}
+      {linux && trouble === "no-access" && <LinuxRule />}
+      {linux && trouble === "unreachable" && !CHROME_OS && <LinuxHelper />}
     </>
   );
 }
