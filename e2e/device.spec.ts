@@ -11,7 +11,8 @@ test.describe("the settings of the badge", () => {
     await page.getByRole("button", { name: "Connect" }).click();
     await expect(page.getByText("Battery 63%")).toBeVisible();
     await page.getByText("50%", { exact: true }).click();
-    await expect.poll(() => badgeState(page, "commands")).toHaveLength(1);
+    const setAndSave = [[8, 1, 1], [6]];
+    await expect.poll(() => badgeState(page, "commands")).toEqual(setAndSave);
     await page.getByRole("button", { name: "Disconnect" }).click();
     await expect(page.getByRole("button", { name: "Connect" })).toBeVisible();
   });
