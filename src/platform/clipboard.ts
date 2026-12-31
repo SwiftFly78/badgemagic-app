@@ -33,10 +33,12 @@ function fromText(text: string): Clip | null {
   return text ? { kind: "text", text } : null;
 }
 
+export const toPattern = (picture: Bitmap) => toRows(picture).join("\n");
+
 export async function copyPicture(picture: Bitmap): Promise<void> {
   if (!widthOf(picture)) return;
   last = { kind: "picture", picture };
-  const text = toRows(picture).join("\n");
+  const text = toPattern(picture);
   try {
     await navigator.clipboard.write([
       new ClipboardItem({

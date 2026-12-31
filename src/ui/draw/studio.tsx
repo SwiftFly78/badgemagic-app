@@ -51,7 +51,13 @@ import {
 import { layoutText } from "~/core/text";
 import { mirror, useSession } from "~/device/session";
 import { useText } from "~/i18n";
-import { type Clip, copyPicture, readClipboard, readTransfer } from "~/platform/clipboard";
+import {
+  type Clip,
+  copyPicture,
+  readClipboard,
+  readTransfer,
+  toPattern,
+} from "~/platform/clipboard";
 import { extras } from "~/platform/draw-text";
 import { IMAGE_TYPES, pickFiles } from "~/platform/files";
 import { addClipart } from "~/storage/library";
@@ -303,12 +309,13 @@ export function Studio(props: Props) {
     if (document.querySelector(OPEN_LAYER) || isTyping(event.target)) return;
     if (event.type === "dragover") return event.preventDefault();
     event.preventDefault();
-    if (event.type === "copy") clipboard.copy();
-    else if (event.type === "cut") clipboard.cut();
-    else
-      take(
-        readTransfer(event instanceof ClipboardEvent ? event.clipboardData : event.dataTransfer),
-      );
+    const data = event instanceof ClipboardEvent ? event.clipboardData : event.dataTransfer;
+    if (event.type === "copy" || event.type === "cut") {
+      const picture = selectedPicture(sketch) ?? (event.type === "copy" ? visible(sketch) : null);
+      // The image takes a moment, someone may paste before that.
+      if (picture && !isEmpty(picture)) data?.setData("text/plain", toPattern(picture));
+      clipboard[event.type]();
+    } else take(readTransfer(data));
   };
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => keys.current?.(event);
