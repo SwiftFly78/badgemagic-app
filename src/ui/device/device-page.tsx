@@ -21,7 +21,7 @@ import { LedDisplay } from "../parts/led-display";
 import { tell } from "../parts/toast";
 import { Page } from "../shell";
 import { NoConnection } from "./no-connection";
-import { LinuxRule, ProblemNote, type Trouble, troubleOf } from "./problem";
+import { LinuxRule, ProblemNote, type Trouble, troubleOf, Waiting } from "./problem";
 import { BLUETOOTH, Steps } from "./steps";
 import { UpdateDialog } from "./update-dialog";
 import "./device.css";
@@ -206,12 +206,7 @@ function Connect() {
           <p>{t.send.menu}</p>
         </div>
       )}
-      {waiting !== null && (
-        <p className="waiting" role="status">
-          <span className="waiting__light" />
-          {t.send.waiting(waiting)}
-        </p>
-      )}
+      {waiting !== null && <Waiting name={waiting} />}
       <div className="buttons">
         {waiting !== null ? (
           <Button onClick={() => work.current?.abort()}>{t.cancel}</Button>

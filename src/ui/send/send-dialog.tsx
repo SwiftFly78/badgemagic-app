@@ -12,7 +12,7 @@ import { percent, useText } from "~/i18n";
 import { type Connection, changeSettings, useSettings } from "~/storage/settings";
 import { NoConnection } from "../device/no-connection";
 import { PinForm } from "../device/pin-form";
-import { ProblemNote, type Trouble, troubleOf } from "../device/problem";
+import { ProblemNote, type Trouble, troubleOf, Waiting } from "../device/problem";
 import { Steps } from "../device/steps";
 import { transferOf } from "../device/transfer";
 import { Button } from "../parts/button";
@@ -201,12 +201,7 @@ export function SendDialog({ badge, onClose }: { badge: Badge; onClose: () => vo
             <p>{t.send.menu}</p>
           </div>
         )}
-        {waiting && (
-          <p className="waiting" role="status">
-            <span className="waiting__light" />
-            {t.send.waiting(stage.name)}
-          </p>
-        )}
+        {waiting && <Waiting name={stage.name} />}
         <div className="dialog__actions">
           {waiting ? (
             <>

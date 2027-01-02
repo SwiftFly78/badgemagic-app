@@ -105,12 +105,15 @@ test.describe("with a badge that never answers", () => {
       await page.getByRole("button", { name: send }).click();
       const dialog = page.getByRole("dialog");
       await dialog.getByRole("button", { name: "Choose badge" }).click();
+      const script = dialog.getByText("python3 linux-bluetooth.py");
       await expect(dialog.getByRole("status")).toBeVisible();
-      await page.clock.runFor(62_000);
+      await expect(script).toHaveCount(0);
+      await page.clock.runFor(21_000);
+      await expect(dialog.getByRole("status")).toBeVisible();
+      await expect(script).toHaveCount(name === "Linux" ? 1 : 0);
+      await page.clock.runFor(41_000);
       await expect(dialog.getByText("The badge does not answer")).toBeVisible();
-      await expect(dialog.getByText("python3 linux-bluetooth.py")).toHaveCount(
-        name === "Linux" ? 1 : 0,
-      );
+      await expect(script).toHaveCount(name === "Linux" ? 1 : 0);
     });
 });
 

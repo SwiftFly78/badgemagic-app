@@ -1,5 +1,5 @@
 import { CircleAlert, Copy } from "lucide-react";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { TooLargeError } from "~/core/encode";
 import { BadgeError, type Problem } from "~/device/errors";
 import { getSupport } from "~/device/support";
@@ -35,6 +35,8 @@ END
 sudo udevadm control --reload && sudo udevadm trigger`;
 
 const CHROME_OS = /CrOS/.test(navigator.userAgent);
+/** With the script it takes about 12 seconds. */
+const HINT_MS = 20_000;
 const LINUX_HELPER = "tools/linux-bluetooth.py";
 const GET_LINUX_HELPER = `curl -fLO ${SOURCE}/raw/HEAD/${LINUX_HELPER}
 python3 linux-bluetooth.py`;
@@ -84,11 +86,32 @@ function LinuxHelper() {
   );
 }
 
+const helperHelps = () => getSupport().system === "linux" && !CHROME_OS;
+
+/** Shows that the app keeps trying, and what may help when that takes long. */
+export function Waiting({ name }: { name: string }) {
+  const t = useText();
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLong(true), HINT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <>
+      <p className="waiting" role="status">
+        <span className="waiting__light" />
+        {t.send.waiting(name)}
+      </p>
+      {long && helperHelps() && <LinuxHelper />}
+    </>
+  );
+}
+
 /** Says what went wrong and what can be done. */
 export function ProblemNote({ trouble, children }: { trouble: Trouble; children?: ReactNode }) {
   const t = useText();
   const { title, help } = t.problems[trouble];
-  const linux = getSupport().system === "linux";
+  const needsRule = trouble === "no-access" && getSupport().system === "linux";
   return (
     <>
       <Note icon={CircleAlert} tone="danger">
@@ -96,8 +119,8 @@ export function ProblemNote({ trouble, children }: { trouble: Trouble; children?
         <p>{help}</p>
         {children}
       </Note>
-      {linux && trouble === "no-access" && <LinuxRule />}
-      {linux && trouble === "unreachable" && !CHROME_OS && <LinuxHelper />}
+      {needsRule && <LinuxRule />}
+      {trouble === "unreachable" && helperHelps() && <LinuxHelper />}
     </>
   );
 }

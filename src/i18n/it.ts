@@ -241,7 +241,7 @@ const it: Messages = {
     linuxRule:
       "Linux non dà accesso da solo. Esegui questo una volta in un terminale, poi ricollega il badge:",
     linuxHelper:
-      "Su Linux può esserci un altro motivo: con alcuni badge la prima risposta va persa e il collegamento non finisce mai. Un piccolo script risolve il problema. Lascialo aperto in un terminale e riprova:",
+      "Su Linux, con alcuni badge la prima risposta va persa e il collegamento non finisce mai. Un piccolo script risolve il problema. Lascialo aperto in un terminale mentre ti colleghi:",
     linuxHelperLink: "Guarda lo script",
     unsupported: {
       title: "Questo badge non può farlo",
