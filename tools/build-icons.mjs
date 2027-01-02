@@ -45,7 +45,10 @@ const rounded = svg(
   `<clipPath id="a"><rect width="512" height="512" rx="116"/></clipPath><g clip-path="url(#a)"><rect width="512" height="512" fill="${BAND}"/>${badge(colors)}</g>`,
 );
 const full = svg(scaled(0.88, badge(colors)), `<rect width="512" height="512" fill="${BAND}"/>`);
-const maskable = svg(scaled(0.74, badge(colors)), `<rect width="512" height="512" fill="${BAND}"/>`);
+const maskable = svg(
+  scaled(0.74, badge(colors)),
+  `<rect width="512" height="512" fill="${BAND}"/>`,
+);
 const mono = svg(
   scaled(
     0.74,
@@ -53,10 +56,13 @@ const mono = svg(
   ),
 );
 
-mkdirSync("public", { recursive: true });
-writeFileSync("public/icon.svg", rounded);
+const out = new URL("../public/", import.meta.url).pathname;
+mkdirSync(out, { recursive: true });
+writeFileSync(`${out}icon.svg`, rounded);
 
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium" });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH ?? "/usr/bin/chromium",
+});
 const page = await browser.newPage();
 for (const [name, source, size] of [
   ["icon-192", rounded, 192],
@@ -69,6 +75,6 @@ for (const [name, source, size] of [
   await page.setContent(
     `<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${source}`,
   );
-  await page.screenshot({ path: `public/${name}.png`, omitBackground: true });
+  await page.screenshot({ path: `${out}${name}.png`, omitBackground: true });
 }
 await browser.close();

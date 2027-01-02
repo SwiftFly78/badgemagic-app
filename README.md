@@ -81,7 +81,7 @@ it also runs in Firefox and WebKit.
 | `src/i18n`     | texts in six languages                                                      |
 | `src/ui`       | pages, editor and design system                                             |
 | `e2e`          | browser tests                                                               |
-| `tools`        | a helper for Bluetooth on Linux                                             |
+| `tools`        | a helper for Bluetooth on Linux, generators for fonts, animations and icons |
 
 ### Publish your own copy
 
